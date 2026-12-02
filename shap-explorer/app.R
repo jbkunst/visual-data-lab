@@ -257,16 +257,12 @@ server <- function(input, output, session) {
     ))
     active_position <- match(variable, slider_variables)
     shap_band <- list(list(
-      from = active_position - 1.5, to = active_position - 0.5,
-      color = "rgba(13, 110, 253, 0.08)"
-    ))
-    waterfall_band <- list(list(
       from = active_position - 0.5, to = active_position + 0.5,
       color = "rgba(13, 110, 253, 0.08)"
     ))
 
     list(
-      contributions = contribution_points,
+      contributions = Map(function(point, x) c(point, list(x = x)), contribution_points, seq_along(values)),
       shap_band = shap_band,
       waterfall = unname(c(
         list(list(
@@ -277,20 +273,19 @@ server <- function(input, output, session) {
         contribution_points,
         list(list(name = "Predicted<br/>PD", isSum = TRUE, color = "#34495e"))
       )),
-      waterfall_band = waterfall_band,
       portfolio = list(
         values = pd,
-        histogram = list_parse2(data.frame(x = pd_histogram$mids, y = pd_histogram$counts)),
-        line = list_parse2(data.frame(
+        histogram = list_parse(data.frame(x = pd_histogram$mids, y = pd_histogram$counts), keep_names = FALSE),
+        line = list_parse(data.frame(
           x = rep(analysis$predicted_pd, 2),
           y = c(0, max(pd_histogram$counts) * 1.05)
-        )),
+        ), keep_names = FALSE),
         ymax = max(pd_histogram$counts) * 1.1
       ),
       dependence = list(
         x_title = unname(profile_labels[[variable]]),
-        points = list_parse2(data.frame(x = dependence$value, y = dependence$shap)),
-        trend = list_parse2(data.frame(x = trend$x, y = trend$y)),
+        points = list_parse(data.frame(x = dependence$value, y = dependence$shap), keep_names = FALSE),
+        trend = list_parse(data.frame(x = trend$x, y = trend$y), keep_names = FALSE),
         active = list(list(
           x = unname(analysis$profile[[variable]]),
           y = unname(analysis$shap_values[[variable]])
@@ -304,8 +299,10 @@ server <- function(input, output, session) {
 
     highchart() |>
       hc_chart(type = "bar") |>
+      hc_connect("shap-features", sync = "hover") |>
       hc_xAxis(
-        categories = unname(profile_labels[slider_variables]), reversed = TRUE,
+        categories = c("", unname(profile_labels[slider_variables])), reversed = TRUE,
+        min = 1, max = length(slider_variables),
         plotBands = chart$shap_band
       ) |>
       hc_yAxis(
@@ -331,7 +328,8 @@ server <- function(input, output, session) {
 
     highchart() |>
       hc_chart(type = "waterfall") |>
-      hc_xAxis(type = "category", plotBands = chart$waterfall_band) |>
+      hc_connect("shap-features", sync = "hover") |>
+      hc_xAxis(type = "category", plotBands = chart$shap_band) |>
       hc_yAxis(title = list(text = "Probability of default (%)")) |>
       hc_legend(enabled = FALSE) |>
       hc_tooltip(pointFormat = "{point.y:.1f}") |>
@@ -370,7 +368,7 @@ server <- function(input, output, session) {
       hcpxy_update(xAxis = list(plotBands = data$shap_band)) |>
       hcpxy_update_series(id = "shap", data = data$contributions)
     highchartProxy("waterfall_plot") |>
-      hcpxy_update(xAxis = list(plotBands = data$waterfall_band)) |>
+      hcpxy_update(xAxis = list(plotBands = data$shap_band)) |>
       hcpxy_update_series(id = "waterfall", data = data$waterfall)
     highchartProxy("pd_plot") |>
       hcpxy_update_series(id = "pd_line", data = data$portfolio$line)
@@ -390,7 +388,8 @@ server <- function(input, output, session) {
         hcpxy_update_series(id = "trend", data = data$dependence$trend)
     }
     dependence_proxy |>
-      hcpxy_update_series(id = "active", data = data$dependence$active)
+      hcpxy_update_point(series_id = "active", point_index = 0,
+        x = data$dependence$active[[1]]$x, y = data$dependence$active[[1]]$y)
 
     chart_context(list(
       model = analysis$model_name,

@@ -1,5 +1,6 @@
 # packages ----------------------------------------------------------------
 library(shiny)
+library(highcharter)
 library(bslib)
 library(reactable)
 library(vdltheme)
@@ -8,6 +9,8 @@ library(vdltheme)
 thematic::thematic_shiny(font = "auto")
 
 app_theme <- theme_vdl()
+options(highcharter.theme = highcharter_theme_vdl())
+trajectory_titles <- c(mu = "Means", sigma = "Standard deviations", pi = "Proportions")
 
 sidebar <- purrr::partial(bslib::sidebar, width = 300)
 
@@ -102,7 +105,8 @@ ui <- page_fillable(
       ),
       card(
         card_header("Parameter trajectories"),
-        plotOutput("trajectory", width = "100%", height = "100%")
+        do.call(layout_columns, c(list(col_widths = c(4, 4, 4), gap = 0),
+          lapply(names(trajectory_titles), function(key) highchartOutput(paste0("trajectory_", key), height = "100%"))))
       ),
       card(
         card_header("Observations and memberships"),
@@ -341,28 +345,44 @@ server <- function(input, output, session) {
     )
   }, res = 96)
 
-  output$trajectory <- renderPlot({
-    history <- state$history
-    par(mfrow = c(1, 3), mar = c(4, 4, 2, 1))
+  invisible(lapply(names(trajectory_titles), function(key) {
+    id <- paste0("trajectory_", key)
+    output[[id]] <- renderHighchart({
+      history <- isolate(state$history)
+      highchart() |>
+        hc_title(text = unname(trajectory_titles[key])) |>
+        hc_xAxis(title = list(text = "Iteration"), allowDecimals = FALSE) |>
+        hc_yAxis(title = list(text = NULL)) |>
+        hc_add_series(id = "a", name = "Group A", color = group_colors[["A"]],
+          data = history[[paste0(key, "_a")]]) |>
+        hc_add_series(id = "b", name = "Group B", color = group_colors[["B"]],
+          data = history[[paste0(key, "_b")]]) |>
+        hc_connect("em-history", sync = c("hover", "legend"))
+    })
+  }))
 
-    for (values in list(
-      c("mu_a", "mu_b", "Means"),
-      c("sigma_a", "sigma_b", "Std. deviations"),
-      c("pi_a", "pi_b", "Proportions")
-    )) {
-      matplot(
-        history$iteration,
-        history[, values[1:2]],
-        type = "o",
-        pch = 16,
-        lty = 1,
-        col = group_colors,
-        xlab = "Iteration",
-        ylab = "",
-        main = values[[3]]
-      )
+  previous_iteration <- reactiveVal(0L)
+  observeEvent(state$history, {
+    history <- state$history
+    i <- nrow(history)
+    last <- history$iteration[i]
+    for (key in names(trajectory_titles)) {
+      proxy <- highchartProxy(paste0("trajectory_", key))
+      a <- history[[paste0(key, "_a")]]
+      b <- history[[paste0(key, "_b")]]
+      if (last == previous_iteration() + 1L) {
+        proxy |>
+          hcpxy_add_point("a", list(x = last, y = a[i]), redraw = FALSE) |>
+          hcpxy_add_point("b", list(x = last, y = b[i]))
+      } else {
+        proxy |>
+          hcpxy_set_data("line", data.frame(x = history$iteration, y = a), id = "a") |>
+          hcpxy_set_data("line", data.frame(x = history$iteration, y = b), id = "b", redraw = TRUE)
+      }
     }
-  }, res = 96)
+    previous_iteration(last)
+  }, ignoreInit = TRUE)
+
 }
 
 shinyApp(ui, server)

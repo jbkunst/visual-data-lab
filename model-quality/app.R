@@ -21,7 +21,7 @@ metric_labels <- c(
 )
 
 # chart helpers -----------------------------------------------------------
-xy_points <- function(x, y) list_parse2(data.frame(x, y))
+xy_points <- function(x, y) list_parse(data.frame(x, y), keep_names = FALSE)
 
 metric_spec <- function(metric) {
   switch(
@@ -369,7 +369,7 @@ ui <- page_fillable(
 # server ------------------------------------------------------------------
 server <- function(input, output, session) {
   output$permutation_title <- renderUI({
-    value <- permutation_data(input$model, input$quality_metric)$model_quality
+    value <- permutation()$model_quality
     tags$div(
       class = "d-flex justify-content-between align-items-center",
       tags$span("Permutation loss"),
@@ -398,20 +398,39 @@ server <- function(input, output, session) {
     )
   })
 
+  permutation <- reactive(permutation_data(input$model, input$quality_metric))
   output$permutation_plot <- renderHighchart({
-    permutation_chart(
-      permutation_data(input$model, input$quality_metric),
-      input$quality_metric
-    )
+    isolate(permutation_chart(permutation(), input$quality_metric))
   })
+  observeEvent(permutation(), {
+    data <- permutation()
+    highchartProxy("permutation_plot") |>
+      hcpxy_update(
+        xAxis = list(categories = data$categories),
+        yAxis = list(title = list(text = unname(metric_labels[[input$quality_metric]])),
+          min = data$axis_min, max = data$axis_max,
+          plotLines = list(list(value = data$model_quality, color = "#34495e", width = 2, zIndex = 10))),
+        series = list(list(id = "permutation", threshold = data$model_quality, data = data$points))
+      )
+  }, ignoreInit = TRUE)
 
   output$metric_plot <- renderHighchart({
     metric_chart(input$model, input$quality_metric)
   })
 
+  sage <- reactive(sage_data(input$model, input$quality_metric))
   output$sage_plot <- renderHighchart({
-    sage_chart(sage_data(input$model, input$quality_metric), input$quality_metric)
+    isolate(sage_chart(sage(), input$quality_metric))
   })
+  observeEvent(sage(), {
+    data <- sage()
+    highchartProxy("sage_plot") |>
+      hcpxy_update(
+        xAxis = list(categories = data$categories),
+        yAxis = list(title = list(text = unname(metric_labels[[input$quality_metric]]))),
+        series = list(list(id = "sage", data = data$points))
+      )
+  }, ignoreInit = TRUE)
 
 }
 

@@ -36,7 +36,7 @@ effect_chart <- function(x_title, y_title, reference = NULL) {
     hc_tooltip(shared = TRUE, valueDecimals = 3)
 }
 
-xy_points <- function(x, y) list_parse2(data.frame(x, y))
+xy_points <- function(x, y) list_parse(data.frame(x, y), keep_names = FALSE)
 
 # ui ---------------------------------------------------------------------
 apptheme <- theme_vdl()
@@ -119,6 +119,7 @@ server <- function(input, output, session) {
     data <- selected_effects()
 
     effect_chart(data$x_title, "Predicted probability of default") |>
+      hc_connect("effects", sync = c("hover", "zoom")) |>
       hc_add_series(
         name = "PDP", data = xy_points(data$pdp$x, data$pdp$estimate),
         lineWidth = 3,
@@ -142,6 +143,7 @@ server <- function(input, output, session) {
     reference <- if (pd_scale) data$baseline else 0
 
     effect_chart(data$x_title, y_title, reference = reference) |>
+      hc_connect("effects", sync = "zoom") |>
       hc_add_series(
         name = "ALE", data = xy_points(ale$x, ale$estimate),
         lineWidth = 3,
@@ -161,6 +163,7 @@ server <- function(input, output, session) {
     }))
 
     effect_chart(data$x_title, "Predicted probability of default") |>
+      hc_connect("effects", sync = c("hover", "zoom")) |>
       hc_add_series_list(series) |>
       hc_add_series(
         name = "PDP", data = xy_points(data$pdp$x, data$pdp$estimate),
@@ -175,6 +178,7 @@ server <- function(input, output, session) {
     hchart(
       data$observed, breaks = 28, name = "Clients", color = "#e0e0e0"
     ) |>
+      hc_connect("effects", sync = "zoom") |>
       hc_xAxis(title = list(text = data$x_title)) |>
       hc_yAxis(title = list(text = "Clients"), min = 0) |>
       hc_legend(enabled = FALSE) |>

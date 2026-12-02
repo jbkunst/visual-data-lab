@@ -49,7 +49,7 @@ fourier_analysis <- function(name) {
   )
 }
 
-xy_data <- function(x, y) list_parse2(data.frame(x = x, y = y))
+xy_data <- function(x, y) list_parse(data.frame(x = x, y = y), keep_names = FALSE)
 
 component_data <- function(data, selected_k) {
   index <- head(
@@ -145,6 +145,7 @@ server <- function(input, output, session) {
   output$approximation <- renderHighchart({
     view <- isolate(selected())
     highchart() |>
+      hc_connect("signal", sync = "hover") |>
       hc_xAxis(title = list(text = "x"), min = 0, max = X_MAX) |>
       hc_yAxis(title = list(text = "f(x)")) |>
       hc_tooltip(shared = TRUE, valueDecimals = 3) |>
@@ -162,14 +163,16 @@ server <- function(input, output, session) {
   output$components_chart <- renderHighchart({
     components <- isolate(selected()$components)
     chart <- highchart() |>
+      hc_connect("signal", sync = "hover") |>
       hc_xAxis(title = list(text = "x"), min = 0, max = X_MAX) |>
       hc_yAxis(title = list(text = "Component value")) |>
       hc_tooltip(shared = TRUE, valueDecimals = 3)
     for (i in seq_len(TOP_N)) {
-      component <- components[[i]]
+      active <- i <= length(components)
+      component <- if (active) components[[i]] else list(name = "", data = list(), lineWidth = 1)
       chart <- chart |>
         hc_add_series(
-          id = paste0("component", i), name = component$name,
+          id = paste0("component", i), name = component$name, visible = active, showInLegend = active,
           data = component$data, lineWidth = component$lineWidth
         )
     }
@@ -179,6 +182,7 @@ server <- function(input, output, session) {
   output$spectrum <- renderHighchart({
     spectrum <- isolate(selected()$spectrum)
     highchart() |>
+      hc_connect("harmonics", sync = "hover") |>
       hc_chart(type = "column") |>
       hc_xAxis(title = list(text = "Frequency k"), allowDecimals = FALSE) |>
       hc_yAxis(title = list(text = "Amplitude")) |>
@@ -192,6 +196,7 @@ server <- function(input, output, session) {
   output$quality <- renderHighchart({
     view <- isolate(selected())
     highchart() |>
+      hc_connect("harmonics", sync = "hover") |>
       hc_xAxis(
         title = list(text = "Number of components"),
         min = 1, max = K_MAX, allowDecimals = FALSE
@@ -209,14 +214,14 @@ server <- function(input, output, session) {
       )) |>
       hc_add_series(
         id = "quality_curve", name = "Quality",
-        data = list_parse2(view$quality), lineWidth = 4
+        data = list_parse(view$quality), lineWidth = 4
       ) |>
       hc_add_series(
         id = "selected_k", name = "Selected", type = "scatter",
         data = list(list(
-          x = input$components, y = view$data$quality[input$components]
+          x = isolate(input$components), y = view$data$quality[isolate(input$components)]
         )),
-        marker = list(radius = 7), showInLegend = FALSE
+        enableMouseTracking = FALSE, marker = list(radius = 7), showInLegend = FALSE
       )
   })
 
@@ -254,7 +259,7 @@ server <- function(input, output, session) {
         id = "spectrum", data = xy_data(view$spectrum$x, view$spectrum$y)
       )
     highchartProxy("quality") |>
-      hcpxy_update_series(id = "quality_curve", data = list_parse2(view$quality)) |>
+      hcpxy_update_series(id = "quality_curve", data = list_parse(view$quality)) |>
       hcpxy_update_series(
         id = "selected_k",
         data = list(list(

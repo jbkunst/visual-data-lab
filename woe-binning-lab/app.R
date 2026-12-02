@@ -176,6 +176,7 @@ server <- function(input, output, session) {
   output$profile_plot <- renderHighchart({
     data <- profile()$values
     highchart() |>
+      hc_connect("risk-bins", sync = "hover") |>
       hc_chart(type = "column") |>
       hc_xAxis(categories = data$bin, title = list(text = variable_labels[[input$variable]])) |>
       hc_yAxis(
@@ -203,6 +204,7 @@ server <- function(input, output, session) {
   output$woe_plot <- renderHighchart({
     data <- profile()$values
     highchart() |>
+      hc_connect("risk-bins", sync = "hover") |>
       hc_chart(type = "column") |>
       hc_xAxis(categories = data$bin) |>
       hc_yAxis(
@@ -234,6 +236,7 @@ server <- function(input, output, session) {
   output$iv_plot <- renderHighchart({
     data <- profile()$values
     highchart() |>
+      hc_connect("risk-bins", sync = "hover") |>
       hc_chart(type = "waterfall") |>
       hc_xAxis(type = "category") |>
       hc_yAxis(title = list(text = "Information Value"), min = 0) |>

@@ -170,14 +170,14 @@ server <- function(input, output, session) {
       hc_xAxis(title = list(text = "Variable X")) |>
       hc_yAxis(title = list(text = "Variable Y")) |>
       hc_add_series(
-        data = list_parse2(datasets$train),
+        data = list_parse(datasets$train, keep_names = FALSE),
         id = "train",
         name = "Training data",
         zIndex = 2,
         opacity = 0.5
       ) |>
       hc_add_series(
-        data = list_parse2(datasets$test),
+        data = list_parse(datasets$test, keep_names = FALSE),
         id = "test",
         name = "Test data",
         visible = FALSE,
@@ -186,7 +186,7 @@ server <- function(input, output, session) {
         opacity = 0.5
       ) |>
       hc_add_series(
-        data = list_parse2(model),
+        data = list_parse(model, keep_names = FALSE),
         id = "model",
         name = "Estimated model",
         type = "line",
@@ -194,7 +194,7 @@ server <- function(input, output, session) {
         lineWidth = 10
       ) |>
       hc_add_series(
-        data = list_parse2(truth),
+        data = list_parse(truth, keep_names = FALSE),
         id = "truth",
         name = "True relationship",
         type = "line",
@@ -206,9 +206,8 @@ server <- function(input, output, session) {
       )
   })
 
-  observeEvent(list(n_obs(), bandwidth()), {
+  observeEvent(n_obs(), {
     data <- dxy()
-    model <- dpred()
 
     datasets <- data |>
       select(x, y, s) |>
@@ -220,11 +219,16 @@ server <- function(input, output, session) {
       transmute(x, y = truth)
 
     highchartProxy("chartdata") |>
-      hcpxy_update_series(id = "train", data = list_parse2(datasets$train)) |>
-      hcpxy_update_series(id = "test", data = list_parse2(datasets$test)) |>
-      hcpxy_update_series(id = "model", data = list_parse2(model)) |>
-      hcpxy_update_series(id = "truth", data = list_parse2(truth))
-  })
+      hcpxy_set_data("scatter", datasets$train, id = "train") |>
+      hcpxy_set_data("scatter", datasets$test, id = "test") |>
+      hcpxy_set_data("line", truth, id = "truth")
+  }, priority = 1, ignoreInit = TRUE)
+
+  # The fit also changes with n. Flush the queued sample updates in the same redraw.
+  observeEvent(dpred(), {
+    highchartProxy("chartdata") |>
+      hcpxy_set_data("line", dpred(), id = "model", redraw = TRUE)
+  }, ignoreInit = TRUE)
 
   output$charterror <- renderHighchart({
     errors <- as.list(deframe(isolate(derr())))
@@ -248,12 +252,12 @@ server <- function(input, output, session) {
         )
       ) |>
       hc_add_series(
-        data = list_parse2(tibble(x = 0, y = errors$train)),
+        data = list_parse(tibble(x = 0, y = errors$train), keep_names = FALSE),
         id = "train",
         name = "Train error"
       ) |>
       hc_add_series(
-        data = list_parse2(tibble(x = 1, y = errors$test)),
+        data = list_parse(tibble(x = 1, y = errors$test), keep_names = FALSE),
         id = "test",
         name = "Test error",
         visible = FALSE,
@@ -265,8 +269,8 @@ server <- function(input, output, session) {
     errors <- as.list(deframe(derr()))
 
     highchartProxy("charterror") |>
-      hcpxy_update_series(id = "train", data = list_parse2(tibble(x = 0, y = errors$train))) |>
-      hcpxy_update_series(id = "test", data = list_parse2(tibble(x = 1, y = errors$test)))
+      hcpxy_set_data("column", tibble(x = 0, y = errors$train), id = "train") |>
+      hcpxy_set_data("column", tibble(x = 1, y = errors$test), id = "test", redraw = TRUE)
   })
 
   output$chartbandwidth <- renderHighchart({
@@ -284,13 +288,13 @@ server <- function(input, output, session) {
       hc_xAxis(title = list(text = "Bandwidth"), min = 0.1, max = 20) |>
       hc_yAxis(title = list(text = "RMSE")) |>
       hc_add_series(
-        data = list_parse2(errors$train),
+        data = list_parse(errors$train, keep_names = FALSE),
         id = "train",
         name = "Train error",
         zIndex = 2
       ) |>
       hc_add_series(
-        data = list_parse2(errors$test),
+        data = list_parse(errors$test, keep_names = FALSE),
         id = "test",
         name = "Test error",
         visible = FALSE,
@@ -317,9 +321,9 @@ server <- function(input, output, session) {
     ymax <- 1.05 * max(c(errors$train$y, errors$test$y))
 
     highchartProxy("chartbandwidth") |>
-      hcpxy_update_series(id = "train", data = list_parse2(errors$train)) |>
-      hcpxy_update_series(id = "test", data = list_parse2(errors$test)) |>
-      hcpxy_update_series(id = "bandwidth", data = list(list(x = bw, y = 0), list(x = bw, y = ymax)))
+      hcpxy_set_data("line", errors$train, id = "train") |>
+      hcpxy_set_data("line", errors$test, id = "test") |>
+      hcpxy_set_data("line", tibble(x = bw, y = c(0, ymax)), id = "bandwidth", redraw = TRUE)
   })
 
   observeEvent(bandwidth(), {

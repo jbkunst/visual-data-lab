@@ -203,6 +203,7 @@ server <- function(input, output, session) {
     animation <- TRUE
 
     value_to_add <- isolate(value()) + 1
+    if (value_to_add > length(ts())) return()
     value(value_to_add)
 
     serie_actual <- head(ts(), value_to_add)
@@ -237,7 +238,7 @@ server <- function(input, output, session) {
 
     highchartProxy("ts") |>
       hcpxy_add_point(
-        id = "ts",
+        series_id = "ts",
         point = list(
           x = value_to_add,
           y = ts()[value_to_add]
@@ -249,6 +250,7 @@ server <- function(input, output, session) {
   output$acf <- renderHighchart({
     
     highchart() |>
+      hc_connect("arma-lags", sync = "hover") |>
       hc_chart(type = "column") |>
       hc_yAxis(min = -1, max = 1) |>
       hc_add_series(
@@ -279,6 +281,7 @@ server <- function(input, output, session) {
   output$pacf <- renderHighchart({
     
     highchart() |>
+      hc_connect("arma-lags", sync = "hover") |>
       hc_chart(type = "column") |>
       hc_yAxis(min = -1, max = 1) |>
       hc_add_series(

@@ -449,17 +449,17 @@ server <- function(input, output, session) {
       hc_legend(align = "center", verticalAlign = "bottom")
   })
 
-  output$confusion_chart <- renderHighchart({
+  confusion_points <- reactive({
     cm <- confusion()
-    n <- sum(cm$value)
-
-    heatmap_data <- list(
-      list(x = 0, y = 0, value = cm$value[cm$cell == "TN"], percent = 100 * cm$percent[cm$cell == "TN"], name = region_labels[["TN"]], color = region_palette[["TN"]]),
-      list(x = 1, y = 0, value = cm$value[cm$cell == "FP"], percent = 100 * cm$percent[cm$cell == "FP"], name = region_labels[["FP"]], color = region_palette[["FP"]]),
-      list(x = 0, y = 1, value = cm$value[cm$cell == "FN"], percent = 100 * cm$percent[cm$cell == "FN"], name = region_labels[["FN"]], color = region_palette[["FN"]]),
-      list(x = 1, y = 1, value = cm$value[cm$cell == "TP"], percent = 100 * cm$percent[cm$cell == "TP"], name = region_labels[["TP"]], color = region_palette[["TP"]])
+    data.frame(
+      x = as.integer(cm$cell %in% c("FP", "TP")),
+      y = as.integer(cm$cell %in% c("FN", "TP")),
+      value = cm$value, percent = 100 * cm$percent,
+      name = unname(region_labels[cm$cell]), color = unname(region_palette[cm$cell])
     )
+  })
 
+  output$confusion_chart <- renderHighchart({
     highchart() |>
       hc_chart(type = "heatmap", spacing = c(8, 8, 8, 8)) |>
       hc_title(text = NULL) |>
@@ -468,7 +468,7 @@ server <- function(input, output, session) {
       hc_add_series(
         name = "Confusion matrix",
         type = "heatmap",
-        data = heatmap_data,
+        id = "confusion", data = list_parse(isolate(confusion_points())),
         borderWidth = 2,
         borderColor = "#ffffff",
         dataLabels = list(enabled = TRUE, format = "{point.name}<br>{point.value}<br>{point.percent:.1f}%")
@@ -478,13 +478,18 @@ server <- function(input, output, session) {
       hc_colorAxis(enabled = FALSE)
   })
 
+  observeEvent(confusion_points(), {
+    highchartProxy("confusion_chart") |>
+      hcpxy_update_series(id = "confusion", data = list_parse(confusion_points()))
+  }, ignoreInit = TRUE)
+
   output$metrics_chart <- renderHighchart({
     data <- isolate(metrics())
 
     highchart() |>
       hc_chart(type = "bar", spacing = c(8, 8, 8, 8)) |>
       hc_title(text = NULL) |>
-      hc_xAxis(title = list(text = ""), categories = unname(metric_labels[data$metric]), title = list(text = NULL)) |>
+      hc_xAxis(categories = unname(metric_labels[data$metric]), title = list(text = NULL)) |>
       hc_yAxis(title = list(text = ""), min = 0, max = 1) |>
       hc_add_series(
         id = "metrics",
@@ -523,8 +528,8 @@ server <- function(input, output, session) {
 
 
       distribution_proxy |>
-        hcpxy_update_point(id = "threshold", id_point = 0, x = input$threshold, y = 0) |>
-        hcpxy_update_point(id = "threshold", id_point = 1, x = input$threshold, y = y_max * 1.05)
+        hcpxy_update_point(series_id = "threshold", point_index = 0, x = input$threshold, y = 0) |>
+        hcpxy_update_point(series_id = "threshold", point_index = 1, x = input$threshold, y = y_max * 1.05)
 
       roc <- roc_data()
 
@@ -538,8 +543,8 @@ server <- function(input, output, session) {
 
       highchartProxy("roc_chart") |>
         hcpxy_update_point(
-          id = "current",
-          id_point = 0,
+          series_id = "current",
+          point_index = 0,
           x = current$value[current$metric == "FPR"],
           y = current$value[current$metric == "TPR"]
         )
@@ -569,14 +574,14 @@ server <- function(input, output, session) {
 
     distribution_proxy |>
       hcpxy_update_point(
-        id = "threshold",
-        id_point = 0,
+        series_id = "threshold",
+        point_index = 0,
         x = input$threshold,
         y = 0
       ) |>
       hcpxy_update_point(
-        id = "threshold",
-        id_point = 1,
+        series_id = "threshold",
+        point_index = 1,
         x = input$threshold,
         y = y_max * 1.05
       )
@@ -585,8 +590,8 @@ server <- function(input, output, session) {
 
     highchartProxy("roc_chart") |>
       hcpxy_update_point(
-        id = "current",
-        id_point = 0,
+        series_id = "current",
+        point_index = 0,
         x = current$value[current$metric == "FPR"],
         y = current$value[current$metric == "TPR"]
       )

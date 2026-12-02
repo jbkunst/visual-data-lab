@@ -1,5 +1,6 @@
 # packages ----------------------------------------------------------------
 library(shiny)
+library(highcharter)
 library(bslib)
 library(dplyr)
 library(tidyr)
@@ -15,6 +16,7 @@ library(vdltheme)
 thematic::thematic_shiny(font = "auto")
 
 apptheme <- theme_vdl()
+options(highcharter.theme = highcharter_theme_vdl())
 
 sidebar <- purrr::partial(bslib::sidebar, width = 300)
 card <- purrr::partial(bslib::card, full_screen = TRUE, wrapper = purrr::partial(bslib::card_body, padding = 0))
@@ -305,133 +307,6 @@ plot_assignment_heatmap_tiny <- function(dpoints, k, colors, iter) {
   mtext("Assigned cluster", side = 2, line = 2.1, cex = 0.8)
 }
 
-plot_wc_tiny <- function(dwck, iter, colors, primary_color) {
-  cluster_levels <- names(colors)
-  iteration_levels <- seq(1, max(c(dwck$iteration, iter, 1), na.rm = TRUE))
-  
-  dwck_complete <- tidyr::expand_grid(
-    cluster = cluster_levels,
-    iteration = iteration_levels
-  ) |>
-    left_join(
-      dwck |>
-        mutate(cluster = as.character(cluster)) |>
-        filter(cluster %in% cluster_levels) |>
-        group_by(cluster, iteration) |>
-        summarise(wck = sum(wck), .groups = "drop"),
-      by = c("cluster", "iteration")
-    ) |>
-    mutate(wck = coalesce(wck, 0))
-  
-  ymax <- max(c(dwck_complete$wck, 1)) * 1.15
-  x_pos <- seq_along(iteration_levels)
-  
-  oldpar <- par(no.readonly = TRUE)
-  on.exit(par(oldpar))
-  
-  par(mar = c(3.4, 4.1, 1, 1))
-  
-  plot(
-    NA,
-    xlim = c(0.5, length(iteration_levels) + 0.5),
-    ylim = c(0, ymax),
-    xlab = "",
-    ylab = "",
-    axes = FALSE,
-    xaxs = "i",
-    yaxs = "i"
-  )
-  
-  yat <- pretty(c(0, ymax))
-  abline(h = yat, col = "gray92", lty = "dotted", lwd = 1)
-  
-  if (iter %in% iteration_levels) {
-    x_current <- match(iter, iteration_levels)
-    rect(x_current - 0.32, 0, x_current + 0.32, ymax, col = alpha_col(primary_color, 0.25), border = NA)
-  }
-  
-  for (j in seq_along(iteration_levels)) {
-    bottom <- 0
-    iteration_j <- iteration_levels[j]
-    
-    for (cluster_j in cluster_levels) {
-      value <- dwck_complete |>
-        filter(iteration == iteration_j, cluster == cluster_j) |>
-        pull(wck)
-      
-      if (length(value) == 0 || is.na(value)) {
-        value <- 0
-      }
-      
-      top <- bottom + value
-      
-      if (value > 0) {
-        rect(
-          j - 0.32,
-          bottom,
-          j + 0.32,
-          top,
-          col = colors[[cluster_j]],
-          border = NA
-        )
-      }
-      
-      bottom <- top
-    }
-  }
-  
-  axis(1, at = x_pos, labels = iteration_levels, col = NA, col.ticks = NA, col.axis = "gray35", cex.axis = 0.75)
-  axis(2, at = yat, labels = yat, col = NA, col.ticks = NA, col.axis = "gray35", cex.axis = 0.75, las = 1)
-  
-  box(col = "gray85")
-  mtext("Iterations", side = 1, line = 2.1, cex = 0.8)
-  mtext(expression("Sum of W(C"[k]*")"), side = 2, line = 2.7, cex = 0.8)
-}
-
-plot_convergence_tiny <- function(daux, iter, primary_color) {
-  daux <- daux |>
-    mutate(error = 1 - wc)
-  
-  oldpar <- par(no.readonly = TRUE)
-  on.exit(par(oldpar))
-  
-  par(mar = c(3.4, 3.4, 1, 1))
-  
-  plot(
-    x = daux$iteration,
-    y = daux$error,
-    type = "n",
-    xlim = range(daux$iteration),
-    ylim = c(0, 1),
-    xlab = "",
-    ylab = "",
-    axes = FALSE,
-    xaxs = "i",
-    yaxs = "i"
-  )
-  
-  xat <- sort(unique(daux$iteration))
-  yat <- pretty(c(0, 1))
-  
-  abline(v = xat, col = "gray92", lty = "dotted", lwd = 1)
-  abline(h = yat, col = "gray92", lty = "dotted", lwd = 1)
-  
-  lines(daux$iteration, daux$error, lwd = 2, col = "gray60")
-  
-  dsel <- daux |>
-    filter(iteration == iter)
-  
-  if (nrow(dsel) > 0) {
-    points(dsel$iteration, dsel$error, pch = 21, bg = primary_color, col = "white", cex = 2.2, lwd = 1.5)
-  }
-  
-  axis(1, at = xat, labels = xat, col = NA, col.ticks = NA, col.axis = "gray35", cex.axis = 0.75)
-  axis(2, at = yat, labels = yat, col = NA, col.ticks = NA, col.axis = "gray35", cex.axis = 0.75, las = 1)
-  
-  mtext("Iterations", side = 1, line = 2.1, cex = 0.8)
-  box(col = "gray85")
-}
-
 plot_elbow_tiny <- function(daux, k_selected, primary_color) {
   daux <- daux |>
     mutate(error = 1 - wc)
@@ -547,8 +422,8 @@ ui <- page_fillable(
       gap = "0.75rem",
       card(card_header(uiOutput("iter_title")), plotOutput("iter_plot", height = "100%")),
       card(card_header("Generated vs assigned"), plotOutput("assignment_heatmap", height = "100%")),
-      card(card_header("Within-cluster variation"), plotOutput("wc", height = "100%")),
-      card(card_header("Convergence"), plotOutput("convergence", height = "100%")),
+      card(card_header("Within-cluster variation"), highchartOutput("wc", height = "100%")),
+      card(card_header("Convergence"), highchartOutput("convergence", height = "100%")),
       card(card_header("Elbow plot"), plotOutput("elbow", height = "100%"))
     )
   )
@@ -697,32 +572,48 @@ server <- function(input, output, session) {
     )
   }, res = 96)
   
-  output$wc <- renderPlot({
-    dwck <- data_hist_all() |>
+  iteration_axis <- function(iter) {
+    list(title = list(text = "Iteration"), tickInterval = 1, allowDecimals = FALSE,
+      plotLines = list(list(value = iter, color = primary_color, width = 2, zIndex = 4)))
+  }
+
+  output$wc <- renderHighchart({
+    colors <- cluster_colors(input$k)
+    totals <- data_hist_all() |>
       filter(k == input$k, iteration > 1) |>
       group_by(iteration, cluster) |>
       summarise(wck = sum(dc), .groups = "drop")
-    
-    plot_wc_tiny(
-      dwck = dwck,
-      iter = input$iter,
-      colors = cluster_colors(input$k),
-      primary_color = primary_color
-    )
-  }, res = 96)
-  
-  output$convergence <- renderPlot({
-    daux <- data_elbow() |>
-      filter(k == input$k, iteration > 0) |>
-      ungroup()
-    
-    plot_convergence_tiny(
-      daux = daux,
-      iter = input$iter,
-      primary_color = primary_color
-    )
-  }, res = 96)
-  
+    series <- lapply(names(colors), function(cluster_id) {
+      rows <- totals |> filter(cluster == cluster_id)
+      list(name = cluster_id, color = unname(colors[cluster_id]),
+        data = list_parse(data.frame(x = rows$iteration, y = rows$wck)))
+    })
+    highchart() |>
+      hc_chart(type = "column") |>
+      hc_xAxis(iteration_axis(isolate(input$iter))) |>
+      hc_yAxis(title = list(text = "Within-cluster sum of squares"), min = 0) |>
+      hc_plotOptions(column = list(stacking = "normal")) |>
+      hc_add_series_list(series) |>
+      hc_connect("kmeans-iterations", sync = "hover")
+  })
+
+  output$convergence <- renderHighchart({
+    data <- data_elbow() |> filter(k == input$k, iteration > 0)
+    highchart() |>
+      hc_xAxis(iteration_axis(isolate(input$iter))) |>
+      hc_yAxis(title = list(text = "Within / total variation"), min = 0, max = 1) |>
+      hc_add_series(name = "Error", type = "line", color = primary_color,
+        data = list_parse(data.frame(x = data$iteration, y = 1 - data$wc))) |>
+      hc_legend(enabled = FALSE) |>
+      hc_connect("kmeans-iterations", sync = "hover")
+  })
+
+  observeEvent(input$iter, {
+    for (output_id in c("wc", "convergence")) {
+      highchartProxy(output_id) |> hcpxy_update(xAxis = iteration_axis(input$iter))
+    }
+  }, ignoreInit = TRUE)
+
   output$elbow <- renderPlot({
     daux <- data_elbow() |>
       group_by(k) |>

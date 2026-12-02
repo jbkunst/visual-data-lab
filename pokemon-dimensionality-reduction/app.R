@@ -345,9 +345,9 @@ server <- function(input, output, session) {
     ignoreNULL = FALSE
   )
 
-  observeEvent(input$selected_pokemon_id, {
+  observeEvent(input$embedding_point_click$pointid, {
     result <- projection()
-    selected_index <- match(as.integer(input$selected_pokemon_id), result$data$id)
+    selected_index <- match(as.integer(input$embedding_point_click$pointid), result$data$id)
     req(!is.na(selected_index))
     showModal(pokemon_profile_modal(result, selected_index))
   }, ignoreInit = TRUE)
@@ -383,10 +383,18 @@ server <- function(input, output, session) {
     )
   })
 
+  observeEvent(input$sprite_size, {
+    result <- projection()
+    series <- make_type_series(result$data, result$xy, input$sprite_size)
+    # Sprite images have per-point dimensions; keep the chart, axes and legend state.
+    changes <- lapply(series, function(s) s[c("id", "data")])
+    highchartProxy("embedding") |> hcpxy_update(series = changes)
+  }, ignoreInit = TRUE)
+
   output$embedding <- renderHighchart({
     xy <- projection()$xy
     selected <- projection()$data
-    pokemon_series <- make_type_series(selected, xy, input$sprite_size)
+    pokemon_series <- make_type_series(selected, xy, isolate(input$sprite_size))
 
     highchart() |>
       hc_chart(
@@ -395,7 +403,7 @@ server <- function(input, output, session) {
         panning = list(enabled = TRUE, type = "xy"), panKey = "shift",
         backgroundColor = "transparent", animation = FALSE,
         spacing = list(18, 18, 18, 18),
-        events = list(load = legend_type_focus_js)
+        events = list(render = legend_type_focus_js)
       ) |>
       hc_title(text = NULL) |>
       hc_xAxis(visible = FALSE) |>
@@ -415,9 +423,6 @@ server <- function(input, output, session) {
       ) |>
       hc_plotOptions(series = list(
         animation = FALSE, cursor = "pointer",
-        point = list(events = list(click = JS(
-          "function () { Shiny.setInputValue('selected_pokemon_id', this.options.pokemon_id, {priority: 'event'}); }"
-        ))),
         states = list(
           inactive = list(opacity = 1),
           hover = list(

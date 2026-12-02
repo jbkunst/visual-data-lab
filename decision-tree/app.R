@@ -1,5 +1,6 @@
 # packages ----------------------------------------------------------------
 library(shiny)
+library(highcharter)
 library(bslib)
 library(dplyr)
 library(ggplot2)
@@ -14,6 +15,7 @@ library(klassets)     # remotes::install_github("jbkunst/klassets", force = TRUE
 
 # theme options -----------------------------------------------------------
 apptheme <- theme_vdl()
+options(highcharter.theme = highcharter_theme_vdl())
 
 sidebar <- purrr::partial(bslib::sidebar, width = 300)
 
@@ -75,7 +77,7 @@ ui <- page_fillable(
       ),
       checkboxInput(
         "show_tree_values",
-        tags$small("Show split p-values"),
+        tags$small("Label split p-values"),
         value = FALSE
       ),
       shinyWidgets::sliderTextInput(
@@ -110,7 +112,7 @@ ui <- page_fillable(
       row_heights = c(3, 2),
       gap = "0.75rem",
       card(plotOutput("join_dist", width = "100%", height = "100%")),
-      card(plotOutput("tree_plot", width = "100%", height = "100%")),
+      card(highchartOutput("tree_plot", width = "100%", height = "100%")),
       card(plotOutput("roc_plot", width = "100%", height = "100%")),
       card(plotOutput("confusion_plot", width = "100%", height = "100%"))
       )
@@ -168,21 +170,22 @@ server <- function(input, output, session) {
     
   })
   
-  output$tree_plot <- renderPlot({
-    
-    dxy <- dxy()
-    
-    tree_colors <- unname(class_palette[sort(unique(as.character(dxy$response)))])
-    
-    plot(
-      attr(dxy, "model"),
-      terminal_panel = partykit::node_barplot,
-      tp_args = list(fill = tree_colors, col = tree_colors, id = FALSE),
-      ip_args = list(id = FALSE, pval = input$show_tree_values, fill = "white")
-    )
-    
+  output$tree_plot <- renderHighchart({
+    fit <- attr(dxy(), "model")
+    chart <- hchart(fit, node_shape = "bar") |>
+      hc_colors(unname(class_palette[levels(fit$fitted[["(response)"]])]))
+    if (isTRUE(input$show_tree_values)) {
+      nodes <- chart$x$hc_opts$series[[1]]$data
+      chart$x$hc_opts$series[[1]]$data <- lapply(nodes, function(node) {
+        if (!is.null(node$custom$p)) {
+          node$dataLabels <- list(format = paste("p", format.pval(node$custom$p, digits = 2)))
+        }
+        node
+      })
+    }
+    chart
   })
-  
+
   output$roc_plot <- renderPlot({
     
     dxy <- dxy()

@@ -378,8 +378,8 @@ server <- function(input, output, session) {
 
 
       distribution_proxy |>
-        hcpxy_update_point(id = "threshold", id_point = 0, x = input$threshold, y = 0) |>
-        hcpxy_update_point(id = "threshold", id_point = 1, x = input$threshold, y = y_max * 1.05)
+        hcpxy_update_point(series_id = "threshold", point_index = 0, x = input$threshold, y = 0) |>
+        hcpxy_update_point(series_id = "threshold", point_index = 1, x = input$threshold, y = y_max * 1.05)
 
       roc <- roc_data()
 
@@ -393,8 +393,8 @@ server <- function(input, output, session) {
 
       highchartProxy("roc_chart") |>
         hcpxy_update_point(
-          id = "current",
-          id_point = 0,
+          series_id = "current",
+          point_index = 0,
           x = current$value[current$metric == "FPR"],
           y = current$value[current$metric == "TPR"]
         )
@@ -425,14 +425,14 @@ server <- function(input, output, session) {
 
     distribution_proxy |>
       hcpxy_update_point(
-        id = "threshold",
-        id_point = 0,
+        series_id = "threshold",
+        point_index = 0,
         x = input$threshold,
         y = 0
       ) |>
       hcpxy_update_point(
-        id = "threshold",
-        id_point = 1,
+        series_id = "threshold",
+        point_index = 1,
         x = input$threshold,
         y = y_max * 1.05
       )
@@ -441,8 +441,8 @@ server <- function(input, output, session) {
 
     highchartProxy("roc_chart") |>
       hcpxy_update_point(
-        id = "current",
-        id_point = 0,
+        series_id = "current",
+        point_index = 0,
         x = current$value[current$metric == "FPR"],
         y = current$value[current$metric == "TPR"]
       )

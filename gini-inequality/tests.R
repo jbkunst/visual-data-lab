@@ -71,7 +71,10 @@ shiny::testServer(server, {
     near(density_update$data, density_data()$data)
     lorenz_update <- tail(Filter(function(x) x$message$id == "lorenz_chart", updates), 1)[[1]]$message$options
     pairs_update <- tail(Filter(function(x) x$message$id == "pairs_chart", updates), 1)[[1]]$message$options
-    near(lorenz_update$data, xy_data(curve()$p, curve()$L))
+    coords <- do.call(rbind, lapply(lorenz_update$data, unlist))
+    quantile_x <- vapply(quantile_data()$observed, `[[`, numeric(1), 1)
+    near(quantile_x, coords[coords[, 1] > 0 & coords[, 1] < 100, 1])
+    near(coords[match(100 * curve()$p, coords[, 1]), 2], curve()$L)
     near(pairs_update$data, pairs())
     quantile_update <- tail(Filter(function(x) x$message$id == "quantiles_chart" && x$message$idSeries == "quantiles", updates), 1)[[1]]$message$options
     near(quantile_update$data, quantile_data()$observed)
@@ -86,7 +89,8 @@ shiny::testServer(server, {
   stopifnot(is.null(chart$title$text), is.null(chart$subtitle$text))
   first <- sample_income()
   stopifnot(length(first) == 1000)
-  near(vapply(quantile_data()$observed, `[[`, numeric(1), 2), sort(first))
+  sample_quantiles <- do.call(rbind, lapply(quantile_data()$observed, unlist))
+  near(sample_quantiles[match(100 * quantile_p, sample_quantiles[, 1]), 2], sort(first))
   near(current_gini(), gini(first))
   near(current_gini(), mean(abs(outer(first, first, "-"))) / (2 * mean(first)))
   session$setInputs(dist_lognormal = list(mu = 1, sigma = 1))

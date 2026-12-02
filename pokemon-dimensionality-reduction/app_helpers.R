@@ -118,7 +118,7 @@ make_points <- function(data, xy, sprite_size = 28) {
       sprite_url, artwork_url
     ) {
       list(
-        pokemon_id = as.integer(id),
+        id = as.character(id),
         x = as.numeric(x),
         y = as.numeric(y),
         name = pokemon_label,
@@ -171,7 +171,7 @@ make_halos <- function(data, xy, sprite_size = 28) {
   )
 }
 
-# Used once when Highcharts loads. Highcharts exposes legend click but no native
+# Used when Highcharts renders. Highcharts exposes legend click but no native
 # legend-hover callback, so this binds mouse entry/exit to each rendered legend
 # item. Point hover remains untouched for tooltips; only the legend changes type
 # focus, and its existing click-to-toggle behavior is preserved.
@@ -230,7 +230,7 @@ make_type_series <- function(data, xy, sprite_size = 28) {
 
       list(
         list(
-          data = halos_by_type[[type_key]],
+          id = paste0("halo-", type_key), data = halos_by_type[[type_key]],
           name = paste(type_name, "halo"), linkedTo = sprite_id,
           turboThreshold = 0, showInLegend = FALSE,
           enableMouseTracking = FALSE,
@@ -392,7 +392,7 @@ fullscreen_modal <- function(...) {
   query$find(".modal-dialog")$addClass("modal-fullscreen")$allTags()
 }
 
-# Called by observeEvent(input$selected_pokemon_id). It assembles the hero,
+# Called by observeEvent(input$embedding_point_click$pointid). It assembles the hero,
 # descriptive facts, relative-position panels, and feature-space neighbors from
 # the same projection result that was visible when the user clicked.
 pokemon_profile_modal <- function(result, selected_index) {

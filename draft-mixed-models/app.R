@@ -374,6 +374,7 @@ ui <- page_fillable(
     padding = "0.75rem",
     sidebar = sidebar(
       title = "Mixed Models Explorer",
+      selectInput("focus_group", "Highlight group", choices = c("All groups" = "")),
       radioButtons(
         "data_structure",
         input_label_vdl(
@@ -660,11 +661,24 @@ server <- function(input, output, session) {
     )
   })
 
+  observeEvent(levels(sim()$data$group), {
+    groups <- levels(sim()$data$group)
+    selected <- isolate(input$focus_group)
+    if (!length(selected) || !selected %in% groups) selected <- ""
+    updateSelectInput(session, "focus_group", choices = c("All groups" = "", groups), selected = selected)
+  })
+  plot_colors <- function(groups) {
+    colors <- group_colors(groups)
+    selected <- input$focus_group
+    if (length(selected) && selected %in% groups) colors[groups != selected] <- "#d5d5d5"
+    colors
+  }
+
   output$main_plot <- renderPlot({
     simulation <- sim()
     dat <- simulation$data
     groups <- levels(dat$group)
-    cols <- group_colors(groups)
+    cols <- plot_colors(groups)
 
     plot(
       dat$x,
@@ -717,7 +731,7 @@ server <- function(input, output, session) {
     dat <- sim()$data
     mod <- fit()
     groups <- levels(dat$group)
-    cols <- group_colors(groups)
+    cols <- plot_colors(groups)
     x <- fitted(mod)
     y <- residuals(mod)
 
@@ -743,7 +757,7 @@ server <- function(input, output, session) {
     dat <- sim()$data
     r <- residuals(fit())
     groups <- levels(dat$group)
-    cols <- group_colors(groups)
+    cols <- plot_colors(groups)
     order_r <- order(r)
     qq <- qqnorm(r, plot.it = FALSE)
 
@@ -774,7 +788,7 @@ server <- function(input, output, session) {
 
     re <- ranef(mod)$group
     groups <- rownames(re)
-    cols <- group_colors(groups)
+    cols <- plot_colors(groups)
     values <- as.matrix(re)
     xr <- range(c(0, values))
     pad <- max(diff(xr) * 0.08, 0.1)
@@ -822,7 +836,7 @@ server <- function(input, output, session) {
     dat <- sim()$data
     mod <- fit()
     groups <- levels(dat$group)
-    cols <- group_colors(groups)
+    cols <- plot_colors(groups)
     no_pool <- no_pool_coefficients(dat)
     current <- current_group_coefficients(dat, mod, input$model)
     population <- population_coefficients(dat, mod, input$model)

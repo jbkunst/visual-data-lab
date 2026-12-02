@@ -742,17 +742,17 @@
         "Type": "Package",
         "Version": "0.12.6.1",
         "Title": "A Wrapper for the 'Highcharts' Library",
-        "Description": "A wrapper for the 'Highcharts' library including\n    shortcut functions to plot R objects. 'Highcharts'\n    <https://www.highcharts.com/> is a charting library offering\n    numerous chart types with a simple configuration syntax.\n    The R wrapper is licensed under MIT. The bundled 'Highcharts' JavaScript\n    library is subject to separate license terms from 'Highsoft'.",
-        "Authors@R": "c(\n    person(\"Joshua\", \"Kunst\", role = c(\"aut\", \"cre\"), email = \"jbkunst@gmail.com\"),\n    person(\"Nuno\", \"Agostinho\", role = \"ctb\"),\n    person(\"Mauricio\", \"Vargas\", role = \"ctb\"),\n    person(\"Charlie Joey\", \"Hadley\", role = \"ctb\"),\n    person(\"Marc\", \"Kupietz\", role = \"ctb\")\n    )",
-        "URL": "https://jkunst.com/highcharter/, https://github.com/jbkunst/highcharter",
+        "Description": "A wrapper for the 'Highcharts' library including\nshortcut functions to plot R objects. 'Highcharts'\n<https://www.highcharts.com/> is a charting library offering\nnumerous chart types with a simple configuration syntax.\nThe R wrapper is licensed under MIT. The bundled 'Highcharts' JavaScript\nlibrary is subject to separate license terms from 'Highsoft'.",
+        "Authors@R": "c(\nperson(\"Joshua\", \"Kunst\", role = c(\"aut\", \"cre\"), email = \"jbkunst@gmail.com\"),\nperson(\"Nuno\", \"Agostinho\", role = \"ctb\"),\nperson(\"Mauricio\", \"Vargas\", role = \"ctb\"),\nperson(\"Charlie Joey\", \"Hadley\", role = \"ctb\"),\nperson(\"Marc\", \"Kupietz\", role = \"ctb\")\n)",
+        "URL": "https://jkunst.com/highcharter/,\nhttps://github.com/jbkunst/highcharter",
         "BugReports": "https://github.com/jbkunst/highcharter/issues",
         "License": "MIT + file LICENSE",
         "Roxygen": "list(markdown = TRUE)",
         "Encoding": "UTF-8",
         "Depends": "R (>= 4.1.0)",
-        "Imports": "htmlwidgets,\npurrr,\nzoo,\ndplyr (>= 1.0.0),\ntibble (>= 1.1),\nstringr (>= 1.3.0),\nvctrs (>= 0.3.7),\nhtmltools,\njsonlite,\nyyjsonr (>= 0.1.22),\nyaml,\nrlang (>= 0.4.10)",
+        "Imports": "htmlwidgets, purrr, zoo, dplyr (>= 1.0.0), tibble (>= 1.1),\nstringr (>= 1.3.0), vctrs (>= 0.3.7), htmltools, jsonlite,\nyyjsonr (>= 0.1.22), yaml, rlang (>= 0.4.10)",
         "VignetteBuilder": "knitr",
-        "Suggests": "seasonal,\nbslib,\nsass,\nknitr,\nrmarkdown,\nfontawesome,\nsurvival (>= 3.6-5),\nquantmod,\nxts,\nigraph,\nggplot2,\nhttr,\nviridisLite,\nshiny,\nMASS,\nforecast,\ngeojsonio,\ntestthat,\nwebshot2,\ncovr,\npalmerpenguins,\ntreemap,\ngapminder,\nforcats,\nreadr,\nhere,\nrvest,\nigraphdata,\nggplot2movies,\njanitor,\nspelling,",
+        "Suggests": "partykit, rpart, C50, randomForest, glmnet, ape, xgboost (>=\n3.1.0), CausalImpact, seasonal, bslib, sass, knitr, rmarkdown,\nfontawesome, survival (>= 3.6-5), quantmod, xts, igraph,\nggplot2, httr, viridisLite, shiny, MASS, forecast, geojsonio,\ntestthat, webshot2, covr, palmerpenguins, treemap, gapminder,\nforcats, readr, here, rvest, igraphdata, ggplot2movies,\njanitor, spelling,",
         "LazyData": "true",
         "Language": "en-US",
         "Config/Needs/website": "pkgdown, shinylive, nanonext, mapgl",
@@ -761,15 +761,14 @@
         "RemoteHost": "api.github.com",
         "RemoteRepo": "highcharter",
         "RemoteUsername": "jbkunst",
-        "RemoteRef": "dbc4897ab5a9974207f80fe59fc3115fbf3f9312",
-        "RemoteSha": "dbc4897ab5a9974207f80fe59fc3115fbf3f9312",
+        "RemoteRef": "004c2dfee3e04d52efd94edc240943d4a3e0249c",
+        "RemoteSha": "004c2dfee3e04d52efd94edc240943d4a3e0249c",
         "GithubRepo": "highcharter",
         "GithubUsername": "jbkunst",
-        "GithubRef": "dbc4897ab5a9974207f80fe59fc3115fbf3f9312",
-        "GithubSHA1": "dbc4897ab5a9974207f80fe59fc3115fbf3f9312",
-        "Author": "Joshua Kunst [aut, cre],\n  Nuno Agostinho [ctb],\n  Mauricio Vargas [ctb],\n  Charlie Joey Hadley [ctb],\n  Marc Kupietz [ctb]",
-        "Maintainer": "Joshua Kunst <jbkunst@gmail.com>",
-        "Built": "R 4.5.0; ; 2026-11-20 21:24:57 UTC; unix"
+        "GithubRef": "004c2dfee3e04d52efd94edc240943d4a3e0249c",
+        "GithubSHA1": "004c2dfee3e04d52efd94edc240943d4a3e0249c",
+        "Author": "Joshua Kunst [aut, cre],\nNuno Agostinho [ctb],\nMauricio Vargas [ctb],\nCharlie Joey Hadley [ctb],\nMarc Kupietz [ctb]",
+        "Maintainer": "Joshua Kunst <jbkunst@gmail.com>"
       }
     },
     "highr": {
@@ -2284,19 +2283,19 @@
   },
   "files": {
     "app.R": {
-      "checksum": "1eb6e2ecab62f3662a290d8b7cb4d395"
+      "checksum": "90459640b8f0f31996099d2aa95781ac"
     },
     "credits.md": {
-      "checksum": "3bc3e08fd06da6533daa2ec18d02552d"
+      "checksum": "08434e8dae13396013640c0ac0ba87da"
     },
     "DESCRIPTION": {
-      "checksum": "8d35d5177b3ca582af386900a854f725"
+      "checksum": "83bbe13d051523d717a72bba35efa680"
     },
     "local_shap.R": {
-      "checksum": "6ab85805e399c9326614aaac227f1fd5"
+      "checksum": "db5363a5ce23e54e9d1b83e8981d701a"
     },
     "readme.md": {
-      "checksum": "05648eb938f754db5ae118133a34ff8b"
+      "checksum": "d8557b48d1cc3c0c8a3f46e329e0c759"
     },
     "screenshot.png": {
       "checksum": "05010fcc65ebb97b2de4b3182e210f73"

@@ -83,6 +83,12 @@ server <- function(input, output, session) {
   curve <- reactive({
     if (input$mode == "Theoretical") distribution()$curve else lorenz(sample_income())
   })
+  displayed_p <- reactive(sort(unique(c(curve()$p, quantile_p))))
+  lorenz_points <- reactive({
+    d <- curve()
+    p <- displayed_p()
+    xy_data(100 * p, approx(d$p, d$L, xout = p)$y)
+  })
   current_gini <- reactive({
     if (input$mode == "Theoretical") distribution()$gini else gini(sample_income())
   })
@@ -112,11 +118,13 @@ server <- function(input, output, session) {
     }
   })
   quantile_data <- reactive({
-    theoretical <- distribution()$quantile(quantile_p)
+    p <- displayed_p()
+    p <- p[p > 0 & p < 1]
+    theoretical <- distribution()$quantile(p)
     validate(need(all(is.finite(theoretical)), "Try less extreme parameters."))
-    observed <- if (input$mode == "Theoretical") theoretical else sort(sample_income())
-    list(observed = xy_data(100 * quantile_p, observed),
-      theoretical = xy_data(100 * quantile_p, theoretical))
+    observed <- if (input$mode == "Theoretical") theoretical else
+      quantile(sample_income(), p, type = 5, names = FALSE)
+    list(observed = xy_data(100 * p, observed), theoretical = xy_data(100 * p, theoretical))
   })
 
   output$density_chart <- renderHighchart({
@@ -137,15 +145,16 @@ server <- function(input, output, session) {
     # Switching modes changes the curve from population to empirical points.
     # Initialize each view from its current data, then proxy ordinary edits.
     input$mode
-    d <- isolate(curve())
+    points <- isolate(lorenz_points())
     highchart() |> hc_chart(type = "line", animation = FALSE) |>
       hc_title(text = NULL) |>
       hc_subtitle(text = NULL) |>
-      hc_xAxis(title = list(text = "Cumulative share of people"), min = 0, max = 1) |>
+      hc_xAxis(title = list(text = "Income percentile"), min = 0, max = 100) |>
       hc_yAxis(title = list(text = "Cumulative share of income"), min = 0, max = 1) |>
       hc_plotOptions(series = list(marker = list(enabled = FALSE), animation = FALSE)) |>
-      hc_add_series(id = "lorenz", name = isolate(curve_label()), data = xy_data(d$p, d$L)) |>
-      hc_add_series(name = "Equality", data = list(c(0, 0), c(1, 1)), dashStyle = "Dash") |>
+      hc_connect("income-percentiles", sync = "hover") |>
+      hc_add_series(id = "lorenz", name = isolate(curve_label()), data = points) |>
+      hc_add_series(name = "Equality", data = list(c(0, 0), c(100, 1)), enableMouseTracking = FALSE, dashStyle = "Dash") |>
       hc_tooltip(shared = TRUE, valueDecimals = 4)
   })
   output$pairs_chart <- renderHighchart({
@@ -167,6 +176,7 @@ server <- function(input, output, session) {
       hc_xAxis(title = list(text = "Income percentile"), min = 0, max = 100) |>
       hc_yAxis(title = list(text = "Income"), min = 0) |>
       hc_plotOptions(series = list(marker = list(enabled = FALSE), animation = FALSE)) |>
+      hc_connect("income-percentiles", sync = "hover") |>
       hc_add_series(id = "quantiles", name = mode, data = d$observed) |>
       hc_add_series(id = "reference", name = "Theoretical reference", data = d$theoretical,
         dashStyle = "Dash", visible = mode == "Simulated", showInLegend = mode == "Simulated") |>
@@ -181,9 +191,8 @@ server <- function(input, output, session) {
         animation = FALSE, marker = list(enabled = FALSE), pointPadding = 0, groupPadding = 0)
   }, ignoreInit = TRUE)
   observeEvent(list(curve(), curve_label()), {
-    l <- curve()
     highchartProxy("lorenz_chart") |>
-      hcpxy_update_series(id = "lorenz", name = curve_label(), data = xy_data(l$p, l$L))
+      hcpxy_update_series(id = "lorenz", name = curve_label(), data = lorenz_points())
   }, ignoreInit = TRUE)
   observeEvent(pairs(), {
     highchartProxy("pairs_chart") |>

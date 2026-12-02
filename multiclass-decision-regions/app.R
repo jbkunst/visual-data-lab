@@ -486,7 +486,7 @@ model_card <- function(id, model) {
         class = "ms-auto text-end"
       )
     )),
-    plotOutput(paste0(id, "_plot"), height = "100%")
+    plotOutput(paste0(id, "_plot"), height = "100%", click = "surface_click")
   )
 }
 cards <- Map(model_card, names(models), models)
@@ -603,6 +603,18 @@ server <- function(input, output, session) {
     list(grid = grid, results = results)
   })
 
+  selected_cell <- reactiveVal(NULL)
+  observeEvent(data(), selected_cell(NULL), priority = 1)
+  observeEvent(input$surface_click, {
+    click <- input$surface_click
+    grid <- surfaces()$grid
+    xs <- unique(grid$x1)
+    ys <- unique(grid$x2)
+    col <- which.min(abs(xs - click$x))
+    row <- which.min(abs(ys - click$y))
+    selected_cell(col + (row - 1L) * length(xs))
+  })
+
   scores <- reactive({
     d <- data()
     truth <- as.character(d$class)
@@ -717,10 +729,17 @@ server <- function(input, output, session) {
     })
     output[[paste0(id, "_plot")]] <- renderPlot({
       surface <- surfaces()
-      draw_surface(
-        data(), surface$grid, surface$results[[id]]$prediction,
-        input$surface_view
-      )
+      prediction <- surface$results[[id]]$prediction
+      draw_surface(data(), surface$grid, prediction, input$surface_view)
+      i <- selected_cell()
+      if (length(i)) {
+        points(surface$grid$x1[i], surface$grid$x2[i], pch = 3, lwd = 2, cex = 1.4)
+        label <- as.character(prediction$class[i])
+        if (is.finite(prediction$confidence[i])) {
+          label <- sprintf("%s · %.0f%%", label, 100 * prediction$confidence[i])
+        }
+        legend("bottomleft", legend = label, bg = "white", box.col = NA, cex = 0.8)
+      }
     }, res = 110)
   }))
 }

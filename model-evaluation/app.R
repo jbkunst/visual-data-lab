@@ -10,7 +10,7 @@ app_dir <- if (file.exists("credit-evaluation.rds")) "." else "model-evaluation"
 evaluation_data <- readRDS(file.path(app_dir, "credit-evaluation.rds"))
 model_labels <- evaluation_data$metadata$model_labels
 
-xy_points <- function(x, y) list_parse2(data.frame(x, y))
+xy_points <- function(x, y) list_parse(data.frame(x, y), keep_names = FALSE)
 
 line_chart <- function(x_title, y_title) {
   highchart() |>
@@ -148,9 +148,9 @@ server <- function(input, output, session) {
         threshold_all$false_positive_rate,
         threshold_all$true_positive_rate
       ),
-      ks_tpr = xy_points(threshold$threshold, threshold$true_positive_rate),
-      ks_fpr = xy_points(threshold$threshold, threshold$false_positive_rate),
-      ks_gap = xy_points(threshold$threshold, threshold$ks_gap),
+      ks_tpr = data.frame(x = threshold$threshold, y = threshold$true_positive_rate),
+      ks_fpr = data.frame(x = threshold$threshold, y = threshold$false_positive_rate),
+      ks_gap = data.frame(x = threshold$threshold, y = threshold$ks_gap),
       ks_threshold = summary$ks_threshold,
       gains = xy_points(gains$population_fraction, gains$positive_fraction),
       perfect_gains = xy_points(c(0, default_rate, 1), c(0, 1, 1)),
@@ -206,13 +206,13 @@ server <- function(input, output, session) {
       ) |>
       hc_yAxis(max = 1) |>
       hc_add_series(
-        id = "ks_tpr", name = "TPR", data = data$ks_tpr
+        id = "ks_tpr", name = "TPR", data = list_parse(data$ks_tpr)
       ) |>
       hc_add_series(
-        id = "ks_fpr", name = "FPR", data = data$ks_fpr
+        id = "ks_fpr", name = "FPR", data = list_parse(data$ks_fpr)
       ) |>
       hc_add_series(
-        id = "ks_gap", name = "KS gap", data = data$ks_gap,
+        id = "ks_gap", name = "KS gap", data = list_parse(data$ks_gap),
         dashStyle = "ShortDot"
       )
   })
@@ -249,13 +249,13 @@ server <- function(input, output, session) {
     highchartProxy("roc_plot") |>
       hcpxy_update_series(id = "roc", data = data$roc)
     highchartProxy("ks_plot") |>
+      hcpxy_set_data("line", data$ks_tpr, id = "ks_tpr") |>
+      hcpxy_set_data("line", data$ks_fpr, id = "ks_fpr") |>
+      hcpxy_set_data("line", data$ks_gap, id = "ks_gap") |>
       hcpxy_update(xAxis = list(plotLines = list(list(
         value = data$ks_threshold, color = "#adb5bd", width = 1,
         dashStyle = "ShortDash", zIndex = 3
-      )))) |>
-      hcpxy_update_series(id = "ks_tpr", data = data$ks_tpr) |>
-      hcpxy_update_series(id = "ks_fpr", data = data$ks_fpr) |>
-      hcpxy_update_series(id = "ks_gap", data = data$ks_gap)
+      ))))
     highchartProxy("gains_plot") |>
       hcpxy_update_series(id = "gains", data = data$gains) |>
       hcpxy_update_series(id = "gains_perfect", data = data$perfect_gains)

@@ -2272,16 +2272,16 @@
   },
   "files": {
     "app.R": {
-      "checksum": "3f50e6ede92f464d340be0ba0abd5d6c"
+      "checksum": "3f9a466ffc97dd1101e5eee93f71936b"
     },
     "credits.md": {
-      "checksum": "3bc3e08fd06da6533daa2ec18d02552d"
+      "checksum": "08434e8dae13396013640c0ac0ba87da"
     },
     "DESCRIPTION": {
-      "checksum": "86c42020d5250da07925a292ae5399b3"
+      "checksum": "0a46fcf0cd092b8d91ebd85682d69c6c"
     },
     "readme.md": {
-      "checksum": "85e7abeb0621310c5ef2602017b220a0"
+      "checksum": "93b95d1fb5681081f6a2628a0a2920c1"
     },
     "screenshot.png": {
       "checksum": "38aade3348eac68518868513722c2cef"
