@@ -54,70 +54,61 @@ iv_points <- function(data) {
 apptheme <- theme_vdl()
 primary_color <- unname(bs_get_variables(apptheme, "primary"))
 danger_color <- unname(bs_get_variables(apptheme, "danger"))
+sidebar <- purrr::partial(bslib::sidebar, width = 300)
 card <- purrr::partial(
-  card, full_screen = TRUE,
-  wrapper = purrr::partial(card_body, padding = 0)
+  bslib::card, full_screen = TRUE,
+  wrapper = purrr::partial(bslib::card_body, padding = 0)
 )
 options(highcharter.theme = highcharter_theme_vdl())
 
 # ui ----------------------------------------------------------------------
 ui <- page_fillable(
-  title = "WoE Binning Lab", theme = apptheme, padding = "0.75rem",
-  tags$style(HTML("
-    .woe-workspace { display: grid; grid-template-columns: minmax(0, 4fr) minmax(220px, 1fr);
-      gap: .75rem; height: 100%; min-height: 0; }
-    .woe-editor { display: grid; grid-template-rows: auto minmax(220px, 1fr) minmax(220px, 1fr);
-      gap: .75rem; min-width: 0; min-height: 0; }
-    .woe-controls { display: flex; align-items: end; flex-wrap: wrap; gap: .6rem; }
-    .woe-controls .form-group { margin-bottom: 0; }
-    #cut_editor { display: block; width: min(22rem, 78vw); }
-    .woe-score { overflow-y: auto; }
-    .woe-score .card-body { display: block; }
-    @media (max-width: 850px), (max-height: 630px) {
-      .woe-workspace { height: auto; } .woe-editor { grid-template-rows: auto 300px 300px; }
-    }
-    @media (max-width: 850px) { .woe-workspace { grid-template-columns: 1fr; } }
-  ")),
-  div(class = "woe-workspace",
-    div(class = "woe-editor",
-      bslib::card(card_header("WoE Binning Lab"),
-        card_body(
-          div(class = "woe-controls",
-            selectInput("variable", "Edit variable", choices, width = "11rem"),
-            uiOutput("cut_editor"),
-            actionButton("apply", "Apply cuts", class = "btn-primary")
+  title = "WoE Binning Lab", theme = apptheme, padding = 0,
+  layout_sidebar(
+    fillable = TRUE, padding = "0.75rem",
+    sidebar = sidebar(
+      title = "WoE Binning Lab",
+      selectInput("variable", tags$small("Edit variable"), choices),
+      uiOutput("cut_editor"),
+      actionButton("apply", "Apply cuts", class = "btn-primary btn-sm w-100"),
+      selectizeInput("included", tags$small("Scorecard variables"), choices,
+        selected = "seniority", multiple = TRUE,
+        options = list(plugins = list("remove_button"), placeholder = "Add a variable")),
+      accordion(
+        open = FALSE,
+        accordion_panel("Suggest cut points",
+          selectInput("method", tags$small("Method"), c("Quantiles" = "quantile",
+            "Decision tree" = "tree", "Chi-square merging" = "chimerge")),
+          numericInput("max_bins", tags$small("Maximum bins"), 5, min = 2, max = 12),
+          conditionalPanel("input.method !== 'quantile'",
+            numericInput("min_share", input_label_vdl("Minimum share",
+              "Smallest share of training clients in a bin."), 0.05, min = 0.01, max = 0.20, step = 0.01),
+            numericInput("stop_limit", tags$small("Stop threshold"), 0.1, min = 0.01, max = 0.5, step = 0.01)
           ),
-          tags$details(tags$summary("Suggest cut points"),
-            div(class = "woe-controls",
-              selectInput("method", "Method", c("Quantiles" = "quantile", "Decision tree" = "tree",
-                "Chi-square merging" = "chimerge"), width = "12rem"),
-              numericInput("max_bins", "Maximum bins", 5, min = 2, max = 12, width = "8rem"),
-              conditionalPanel("input.method !== 'quantile'",
-                div(class = "woe-controls",
-                  numericInput("min_share", "Minimum share", 0.05, min = 0.01, max = 0.20,
-                    step = 0.01, width = "8rem"),
-                  numericInput("stop_limit", "Stop threshold", 0.1, min = 0.01, max = 0.5,
-                    step = 0.01, width = "8rem"))),
-              actionButton("suggest", "Suggest")
-            )
-          )
-        )),
+          actionButton("suggest", "Suggest", class = "btn-sm w-100")
+        ),
+        accordion_panel("How it works", tags$small(htmltools::includeMarkdown("readme.md"))),
+        accordion_panel("Inspiration and resources", tags$small(htmltools::includeMarkdown("resources.md")))
+      ),
+      tags$small(htmltools::includeMarkdown("credits.md"))
+    ),
+    layout_columns(
+      col_widths = c(12, 6, 6, 12),
+      row_heights = breakpoints(xs = c("18rem", "18rem", "18rem", "auto"), sm = c(2, 2, 1)),
+      gap = "0.75rem",
       card(card_header("Clients and default rate · training sample"),
         highchartOutput("profile_plot", height = "100%")),
-      layout_columns(col_widths = c(6, 6), gap = "0.75rem",
-        card(card_header("Weight of evidence"), highchartOutput("woe_plot", height = "100%")),
-        card(card_header(uiOutput("iv_title")), highchartOutput("iv_plot", height = "100%")))
-    ),
-    bslib::card(class = "woe-score", card_header("Scorecard"),
-      card_body(
-        checkboxGroupInput("included", "Included variables", choices, selected = "seniority"),
-        uiOutput("performance"),
-        accordion(open = FALSE, accordion_panel("How it works", includeMarkdown("readme.md"))),
-        tags$small(includeMarkdown("credits.md"))
-      ))
+      card(card_header("Weight of evidence"),
+        highchartOutput("woe_plot", height = "100%")),
+      card(card_header(uiOutput("iv_title")),
+        highchartOutput("iv_plot", height = "100%")),
+      card(card_header("Scorecard performance · holdout"),
+        card_body(uiOutput("performance", class = "d-block")))
+    )
   )
 )
 
+# server ------------------------------------------------------------------
 server <- function(input, output, session) {
   profiles <- reactiveValues()
   for (key in names(initial_profiles)) profiles[[key]] <- initial_profiles[[key]]
@@ -125,7 +116,7 @@ server <- function(input, output, session) {
   cut_id <- reactive(paste0("cuts_", req(input$variable)))
 
   output$cut_editor <- renderUI({
-    textInput(cut_id(), "Cut points (comma-separated)",
+    textInput(cut_id(), input_label_vdl("Cut points", "Enter increasing values separated by commas."),
       paste(profile()$cuts, collapse = ", "), width = "100%")
   })
 
@@ -176,14 +167,14 @@ server <- function(input, output, session) {
     alternative <- score_metrics(selected, bad, training)
     delta <- if (with_variable) current["gini"] - alternative["gini"] else alternative["gini"] - current["gini"]
     tagList(
-      tags$h6("Holdout performance"),
-      tags$table(class = "table table-sm", tags$tbody(
-        tags$tr(tags$th("AUC"), tags$td(sprintf("%.3f", current["auc"]))),
-        tags$tr(tags$th("Gini"), tags$td(sprintf("%.1f%%", 100 * current["gini"]))),
-        tags$tr(tags$th("KS"), tags$td(sprintf("%.1f%%", 100 * current["ks"]))))),
-      tags$p(sprintf("%s · %+.1f pp Gini %s", variable_labels[[key]], 100 * delta,
+      div(class = "d-flex flex-wrap gap-4 mb-2",
+        tags$span("AUC ", tags$strong(sprintf("%.3f", current["auc"]))),
+        tags$span("Gini ", tags$strong(sprintf("%.1f%%", 100 * current["gini"]))),
+        tags$span("KS ", tags$strong(sprintf("%.1f%%", 100 * current["ks"])))
+      ),
+      tags$p(class = "mb-1", sprintf("%s · %+.1f pp Gini %s", variable_labels[[key]], 100 * delta,
         if (with_variable) "vs. leaving it out" else "if added")),
-      tags$small(sprintf("%s training / %s holdout clients", sum(training), sum(!training)))
+      tags$small(class = "text-muted", sprintf("%s training / %s holdout clients", sum(training), sum(!training)))
     )
   })
 
@@ -197,7 +188,7 @@ server <- function(input, output, session) {
         list(title = list(text = "Clients"), min = 0),
         list(
           title = list(text = "Default rate"), min = 0, max = 100,
-          opposite = TRUE, labels = list(format = "{value:.0f}%")
+          opposite = TRUE, tickPositions = c(0, 25, 50, 75, 100), labels = list(format = "{value:.0f}%")
         )
       ) |>
       hc_tooltip(shared = TRUE) |>
