@@ -1,1 +1,2 @@
-- [risk3r](https://github.com/jbkunst/risk3r)
+- [Credit data and provenance (modeldata)](https://modeldata.tidymodels.org/reference/credit_data.html)
+- [scorecard](https://cran.r-project.org/package=scorecard)

@@ -1,3 +1,3 @@
-Choose a predictor and binning method, then adjust maximum bins, minimum bin share, and stopping threshold. Hover over a bin to compare its client counts, default rate, WoE and IV contribution across panels.
+Choose a variable, enter cut points and select **Apply cuts**. You can also request a suggestion and edit it before applying. Each variable keeps its cuts when you switch or remove it from the scorecard. Hover over a bin to compare counts, WoE and IV.
 
-Positive WoE indicates relatively more bad clients; negative WoE indicates more good clients. Bin contributions add to Information Value. IV measures marginal separation, not causality or guaranteed predictive quality; unusually high values may indicate leakage.
+Check variables to refit the logistic scorecard. Cuts and WoE use the training sample. AUC, Gini and KS use a fixed stratified 25% holdout. An empty scorecard gives every client the same score.

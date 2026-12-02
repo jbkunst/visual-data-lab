@@ -17,6 +17,7 @@ options(highcharter.theme = highcharter_theme_vdl())
 
 xy_data <- function(x, y) Map(function(x, y) list(x, y), x, y)
 grid_p <- (seq_len(50) - 0.5) / 50
+percentile_header <- "Income percentile: {point.x:.2f}<br/>"
 quantile_p <- (seq_len(1000) - 0.5) / 1000
 
 # ui ----------------------------------------------------------------------
@@ -26,9 +27,9 @@ ui <- page_fillable(
     fillable = TRUE, padding = "0.75rem",
     sidebar = sidebar(
       title = "Income Inequality",
-      shinyWidgets::radioGroupButtons("mode", label = NULL,
+      radioButtons("mode", label = NULL,
         choices = c("Theoretical", "Simulated"), selected = "Theoretical",
-        justified = TRUE, status = "primary"),
+        inline = TRUE),
       selectInput("family", tags$small("Income distribution"),
         c("Lognormal" = "lognormal", "Gamma" = "gamma", "Exponential" = "exponential", "Beta" = "beta")),
       uiOutput("distribution_input"),
@@ -155,7 +156,7 @@ server <- function(input, output, session) {
       hc_connect("income-percentiles", sync = "hover") |>
       hc_add_series(id = "lorenz", name = isolate(curve_label()), data = points) |>
       hc_add_series(name = "Equality", data = list(c(0, 0), c(100, 1)), enableMouseTracking = FALSE, dashStyle = "Dash") |>
-      hc_tooltip(shared = TRUE, valueDecimals = 4)
+      hc_tooltip(shared = TRUE, valueDecimals = 4, headerFormat = percentile_header)
   })
   output$pairs_chart <- renderHighchart({
     input$mode
@@ -180,7 +181,7 @@ server <- function(input, output, session) {
       hc_add_series(id = "quantiles", name = mode, data = d$observed) |>
       hc_add_series(id = "reference", name = "Theoretical reference", data = d$theoretical,
         dashStyle = "Dash", visible = mode == "Simulated", showInLegend = mode == "Simulated") |>
-      hc_tooltip(shared = TRUE, valueDecimals = 3, headerFormat = "Percentile ~{point.key:.0f}<br>")
+      hc_tooltip(shared = TRUE, valueDecimals = 3, headerFormat = percentile_header)
   })
   observeEvent(density_data(), {
     d <- density_data()

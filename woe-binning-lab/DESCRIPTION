@@ -1,5 +1,5 @@
 Title: WoE Binning Lab
-Description: Explore how risk3r binning parameters transform credit-risk predictors into Weight of Evidence and Information Value.
+Description: Edit credit-risk bins, compare WoE and IV, and measure how selected predictors affect holdout scorecard performance.
 ImageAlt: Credit-risk bins with Weight of Evidence and Information Value charts.
 Categories: machine learning, credit risk, statistics
 ShinylivePool: modeling

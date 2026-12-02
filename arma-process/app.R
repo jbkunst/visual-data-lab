@@ -23,6 +23,10 @@ MA       <- 0.00
 SEED     <- 123
 DURATION <- 100 # needs to be <= than min refresh interval
 
+chart_ready <- function(chart) {
+  htmlwidgets::onRender(chart, "function(el) { Shiny.setInputValue(el.id + '_ready', true); }")
+}
+
 # start chart
 set.seed(SEED)
 
@@ -126,10 +130,11 @@ server <- function(input, output, session) {
       animation = list(duration = DURATION),
       tooltip = list(valueDecimals = 3)
     ) |>
+      hc_xAxis(minPadding = 0, maxPadding = 0) |>
       hc_navigator(
         enabled = TRUE,
         series = list(type = "line"),
-        xAxis = list(labels = list(enabled = FALSE))
+        xAxis = list(minPadding = 0, maxPadding = 0, labels = list(enabled = FALSE))
       ) |>
       hc_yAxis(
         # default axis
@@ -146,11 +151,11 @@ server <- function(input, output, session) {
             }"
           )
         )
-      )
-    
+      ) |> chart_ready()
   })
-  
-  observeEvent(ts(), {
+
+  observeEvent(list(ts(), input$acf_ready, input$pacf_ready), {
+    req(input$acf_ready, input$pacf_ready)
     
     # if ts change redraw the teo ACF
     ts <- ts()
@@ -172,8 +177,8 @@ server <- function(input, output, session) {
     smpACF <- as.numeric(acf(head(ts, STR_OBS), lag.max = LAG_MAX, plot = FALSE)$acf)
     
     highchartProxy("acf") |>
-      hcpxy_update_series(id = "tacf", data = teoACF) |>
-      hcpxy_update_series(id = "sacf", data = smpACF)
+      hcpxy_update_series(id = "theoretical", data = teoACF) |>
+      hcpxy_update_series(id = "estimated", data = smpACF)
     
     teoPACF <- as.numeric(
       ARMAacf(
@@ -189,12 +194,13 @@ server <- function(input, output, session) {
     smpPACF <- as.numeric(pacf(head(ts, STR_OBS), lag.max = LAG_MAX, plot = FALSE)$acf)
     
     highchartProxy("pacf") |>
-      hcpxy_update_series(id = "tpacf", data = teoPACF) |>
-      hcpxy_update_series(id = "spacf", data = smpPACF)
+      hcpxy_update_series(id = "theoretical", data = teoPACF) |>
+      hcpxy_update_series(id = "estimated", data = smpPACF)
     
   })
 
   observe({
+    req(input$ts_ready, input$acf_ready, input$pacf_ready)
 
     interval <- max(as.numeric(input$interval), 0.25)
 
@@ -226,13 +232,13 @@ server <- function(input, output, session) {
 
     highchartProxy("acf") |>
       hcpxy_update_series(
-        id = "sacf",
+        id = "estimated",
         data = smpACF
       )
 
     highchartProxy("pacf") |>
       hcpxy_update_series(
-        id = "spacf",
+        id = "estimated",
         data = smpPACF
       )
 
@@ -250,17 +256,17 @@ server <- function(input, output, session) {
   output$acf <- renderHighchart({
     
     highchart() |>
-      hc_connect("arma-lags", sync = "hover") |>
+      hc_connect("arma-lags", sync = c("hover", "legend")) |>
       hc_chart(type = "column") |>
       hc_yAxis(min = -1, max = 1) |>
       hc_add_series(
         data = smpACF,
-        id = "sacf",
+        id = "estimated",
         name = "Estimated"
       ) |>
       hc_add_series(
         data = teoACF, 
-        id = "tacf",
+        id = "theoretical",
         name = "Theoretical"
       ) |>
       hc_tooltip(
@@ -274,24 +280,23 @@ server <- function(input, output, session) {
           animation = list(duration = DURATION),
           marker = list(symbol = "circle")
         )
-      )
-    
+      ) |> chart_ready()
   })
   
   output$pacf <- renderHighchart({
     
     highchart() |>
-      hc_connect("arma-lags", sync = "hover") |>
+      hc_connect("arma-lags", sync = c("hover", "legend")) |>
       hc_chart(type = "column") |>
       hc_yAxis(min = -1, max = 1) |>
       hc_add_series(
         data = smpPACF,
-        id = "spacf",
+        id = "estimated",
         name = "Estimated"
       ) |>
       hc_add_series(
         data = teoPACF, 
-        id = "tpacf",
+        id = "theoretical",
         name = "Theoretical"
       ) |>
       hc_tooltip(
@@ -306,7 +311,7 @@ server <- function(input, output, session) {
           animation = list(duration = DURATION),
           marker = list(symbol = "circle")
         )
-      )
+      ) |> chart_ready()
   })
   
 }
