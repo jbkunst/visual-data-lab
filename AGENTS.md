@@ -2,6 +2,14 @@
 
 This repository values simple, elegant Shiny code over framework-like abstractions.
 
+Working principles adapted from [mAI principles](https://github.com/jbkunst/mai-principles):
+
+- Start with the smallest working input-to-output flow. Check existing Shiny, bslib, package, and app capabilities before adding custom code or dependencies.
+- Questions and reviews authorize discussion, not implementation. Direct implementation requests authorize that scope; commits, pushes, publishing, and deployment require separate authorization.
+- Favor readable, explainable code. Document assumptions and non-obvious decisions, especially statistical transformations and data splits.
+- Keep changes local and validate proportionally: calculation checks first, `shiny::testServer()` for reactive behavior, and browser checks for drawing, widgets, and layout. Report what remains unverified.
+- Give one reasoned recommendation, exercise independent judgment, and explain material tradeoffs without overwhelming the user with alternatives.
+
 When editing apps:
 
 - Prefer the existing style of the app over introducing helpers or new patterns.
