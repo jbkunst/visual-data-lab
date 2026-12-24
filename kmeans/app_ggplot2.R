@@ -39,7 +39,7 @@ ui <- page_fillable(
   layout_sidebar(
     fillable = TRUE,
     sidebar = sidebar(
-      title = "K-means",
+      title = "K-means Step by Step",
       withMathJax(),
       # tags$style(type = "text/css", ".irs-grid-pol.small {height: 0px;}"),
       
@@ -72,7 +72,7 @@ ui <- page_fillable(
         ),
         accordion_panel(
           "About K-means",
-          tags$small(htmltools::includeMarkdown("about.md"))
+          tags$small(htmltools::includeMarkdown("readme.md"))
         )
       ),
       tags$small(htmltools::includeMarkdown("resources.md"))

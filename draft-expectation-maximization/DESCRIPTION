@@ -1,4 +1,5 @@
 Title: Expectation-Maximization Step by Step
 Description: Alternate between soft memberships and Gaussian parameter updates to see the EM algorithm converge.
+ImageAlt: Two Gaussian components and the changing probabilities of membership at each iteration.
 Categories: statistics, machine learning, clustering, simulation
 Status: draft

@@ -1,5 +1,5 @@
 Title: Decision Tree
-Description: Build synthetic classification data and watch a decision tree carve the feature space into regions.
+Description: Change the data, tree depth and significance level to see how a conditional inference tree separates classes.
 ImageAlt: A decision-tree experiment with a classification boundary, tree diagram, and model diagnostics.
 Categories: machine learning, classification, simulation
 ShinylivePool: modeling

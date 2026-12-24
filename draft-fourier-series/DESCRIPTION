@@ -1,4 +1,5 @@
 Title: Fourier Series
-Description: Approximate simple functions on [0, 10], inspect their leading frequency components, and see when additional terms stop adding much reconstruction quality.
+Description: Add Fourier components to approximate a function and compare the spectrum with the reconstruction error.
+ImageAlt: A function and its approximation, component waves, frequency spectrum and reconstruction error.
 Categories: mathematics, signals, visualization
 Status: draft

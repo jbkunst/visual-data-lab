@@ -1,4 +1,5 @@
 Title: Fourier Epicycles
 Description: Reconstruct a two-dimensional path with rotating vectors derived from its Fourier coefficients.
+ImageAlt: Rotating vectors trace a shape beside a plot of the reconstructed path.
 Categories: mathematics, visualization, simulation
 Status: draft

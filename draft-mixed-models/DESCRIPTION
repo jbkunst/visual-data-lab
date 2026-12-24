@@ -1,4 +1,5 @@
 Title: Mixed Models Explorer
 Description: Explore grouped data, random effects, partial pooling, shrinkage, and model diagnostics.
+ImageAlt: Grouped regression lines alongside residuals, random effects and a comparison of fitted models.
 Categories: statistics, simulation, regression
 Status: draft

@@ -1,4 +1,4 @@
-- [MNIST](https://yann.lecun.org/exdb/mnist/)
+- [MNIST](https://www.tensorflow.org/datasets/catalog/mnist)
 - [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist)
 - [uwot: transforming new observations](https://jlmelville.github.io/uwot/reference/umap_transform.html)
 - [Understanding UMAP](https://pair-code.github.io/understanding-umap/)

@@ -39,7 +39,7 @@ ui <- page_fillable(
   layout_sidebar(
     fillable = TRUE,
     sidebar = sidebar(
-      title = "K-means on images",
+      title = "K-means on Images",
       withMathJax(),
       selectizeInput(
         "image_file",

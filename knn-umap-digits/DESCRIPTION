@@ -1,5 +1,5 @@
 Title: Image Neighbors & UMAP
-Description: Explore digits and clothing to see how neighbors and kNN predictions change from 784 pixels to a fixed UMAP map.
+Description: Compare nearest neighbors and kNN predictions for handwritten digits and clothing in pixel space and a UMAP projection.
 ImageAlt: A pixel canvas, fixed UMAP prediction map, vote comparison, and connected image thumbnails.
 Categories: machine learning, dimensionality reduction, classification
 Runtime: server

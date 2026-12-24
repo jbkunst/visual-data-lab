@@ -1,3 +1,3 @@
 - [K-means Cluster Analysis](https://uc-r.github.io/kmeans_clustering) by UC Business Analytics R Programming Guide.
-- [K-means shiny example](https://shiny.rstudio.com/gallery/kmeans-example.html).
-- [Clustering algorithms](https://nms.kcl.ac.uk/colin.cooper/teachingmaterial/CSMWAL/CSMWAL/Lectures/ClusterSlides.pdf).
+- [K-means shiny example](https://shiny.posit.co/r/gallery/start-simple/kmeans-example/).
+- [R documentation for K-means](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/kmeans.html).
