@@ -52,7 +52,7 @@ ui <- page_fillable(
     fillable = TRUE,
     padding = "0.75rem",
     sidebar = sidebar(
-      title = "ARMA model Simulation",
+      title = "ARMA Process Simulation",
       withMathJax(),
       sliderInput("ar", input_label_vdl(tags$span("AR coefficient ", HTML("\\(\\phi\\)")), "Controls how strongly the previous value persists in the series."), -.9, .9, AR, .1, width = "100%"),
       sliderInput("ma", input_label_vdl(tags$span("MA coefficient ", HTML("\\(\\theta\\)")), "Controls how strongly the previous random shock affects the current value."), -.9, .9, MA, .1, width = "100%"),
@@ -62,7 +62,8 @@ ui <- page_fillable(
         accordion_panel(
           "How it works",
           tags$small(htmltools::includeMarkdown("readme.md"))
-        )
+        ),
+        accordion_panel("Resources", tags$small(htmltools::includeMarkdown("resources.md")))
       ),
       tags$small(htmltools::includeMarkdown("credits.md"))
       ),

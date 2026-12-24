@@ -80,7 +80,8 @@ page_sidebar(
           src = "matrix.jpg",
           class = "inspiration-image"
         )
-      )
+      ),
+      accordion_panel("Resources", tags$small(htmltools::includeMarkdown("resources.md")))
     ),
     tags$small(htmltools::includeMarkdown("credits.md"))
   ),

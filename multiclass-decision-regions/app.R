@@ -6,7 +6,7 @@ library(vdltheme)
 
 # theme -------------------------------------------------------------------
 apptheme <- theme_vdl()
-sidebar <- purrr::partial(bslib::sidebar, width = 290)
+sidebar <- purrr::partial(bslib::sidebar, width = 300)
 card <- purrr::partial(
   bslib::card,
   full_screen = TRUE,
@@ -494,7 +494,7 @@ model_grid <- function(order = names(models)) {
   do.call(layout_columns, c(unname(cards[order]), list(
     col_widths = 4,
     row_heights = rep("minmax(320px, 1fr)", ceiling(length(order) / 3)),
-    gap = "0.5rem",
+    gap = "0.75rem",
     height = "100%",
     fill = TRUE,
     fillable = TRUE
@@ -559,9 +559,11 @@ ui <- page_fillable(
       uiOutput("class_legend"),
       uiOutput("axis_labels"),
       uiOutput("surface_note"),
-      accordion(open = FALSE, accordion_panel(
-        "How it works", tags$small(htmltools::includeMarkdown("readme.md"))
-      )),
+      accordion(
+        open = FALSE,
+        accordion_panel("How it works", tags$small(htmltools::includeMarkdown("readme.md"))),
+        accordion_panel("Resources", tags$small(htmltools::includeMarkdown("resources.md")))
+      ),
       tags$small(htmltools::includeMarkdown("credits.md"))
     ),
     uiOutput("model_grid", fill = TRUE)

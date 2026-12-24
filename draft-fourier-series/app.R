@@ -81,6 +81,7 @@ ui <- page_fillable(
   padding = 0,
   layout_sidebar(
     fillable = TRUE,
+    padding = "0.75rem",
     sidebar = bslib::sidebar(
       width = 300,
       title = "Fourier Series",
@@ -102,11 +103,13 @@ ui <- page_fillable(
         accordion_panel(
           "How it works",
           tags$small(htmltools::includeMarkdown("readme.md"))
-        )
+        ),
+        accordion_panel("Resources", tags$small(htmltools::includeMarkdown("resources.md")))
       ),
       tags$small(htmltools::includeMarkdown("credits.md"))
     ),
     layout_columns(
+      gap = "0.75rem",
       col_widths = c(6, 6, 6, 6),
       row_heights = c(1, 1),
       app_card("Function and approximation", "approximation"),

@@ -125,7 +125,7 @@ ui <- page_fillable(
     fillable = TRUE,
     padding = "0.75rem",
     sidebar = sidebar(
-      title = "K-means on images",
+      title = "K-means on Images",
       withMathJax(),
       selectizeInput("image_file", tags$span("Image"), sample(img_choices), width = "100%"),
       sliderTextInput("k", input_label_vdl("Parameter \\(k\\) for \\(K\\)-Means", "Sets the number of color groups used to reconstruct the image."), c(1:5, 10, 20, 50, 100, 500), selected = 5, grid = TRUE, force_edges = TRUE),
@@ -136,7 +136,8 @@ ui <- page_fillable(
         accordion_panel(
           "How it works",
           tags$small(htmltools::includeMarkdown("readme.md"))
-        )
+        ),
+        accordion_panel("Resources", tags$small(htmltools::includeMarkdown("resources.md")))
       ),
       tags$small(htmltools::includeMarkdown("credits.md"))
       ),

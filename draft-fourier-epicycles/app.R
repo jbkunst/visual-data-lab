@@ -88,6 +88,7 @@ ui <- page_fillable(
   ),
   layout_sidebar(
     fillable = TRUE,
+    padding = "0.75rem",
     sidebar = sidebar(
       title = "Fourier Epicycles",
       withMathJax(),
@@ -107,7 +108,6 @@ ui <- page_fillable(
       sliderInput("speed", tags$small("Animation speed"), 0.25, 2, 1, 0.25),
       checkboxInput("playing", tags$small("Play animation"), TRUE),
       actionButton("restart", "Restart", width = "100%"),
-      tags$hr(),
       checkboxInput("show_circles", tags$small("Show circles"), TRUE),
       checkboxInput("show_vectors", tags$small("Show vectors"), TRUE),
       checkboxInput("show_original", tags$small("Show original path"), TRUE),
@@ -117,11 +117,13 @@ ui <- page_fillable(
         accordion_panel(
           "How it works",
           tags$small(htmltools::includeMarkdown("readme.md"))
-        )
+        ),
+        accordion_panel("Resources", tags$small(htmltools::includeMarkdown("resources.md")))
       ),
       tags$small(htmltools::includeMarkdown("credits.md"))
     ),
     layout_columns(
+      gap = "0.75rem",
       col_widths = c(8, 4),
       card(
         card_header("Rotating Fourier vectors"),

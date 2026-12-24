@@ -25,7 +25,7 @@ ui <- page_fillable(
   layout_sidebar(
     padding = 0, gap = 0, fillable = TRUE,
     sidebar = sidebar(
-      width = 285, title = "Images & neighbors",
+      width = 285, title = "Image Neighbors & UMAP",
       tags$p(class = "small text-muted", "What changes from 784 pixels to two coordinates?"),
       selectInput("dataset", "Images", choices = c("MNIST (digits)" = "mnist", "Fashion-MNIST (clothing)" = "fashion")),
       tags$canvas(id = "digit-canvas", width = 28, height = 28,

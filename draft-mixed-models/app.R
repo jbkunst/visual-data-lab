@@ -9,7 +9,7 @@ apptheme <- theme_vdl()
 
 thematic::thematic_shiny(font = "auto")
 
-sidebar <- purrr::partial(bslib::sidebar, width = 320)
+sidebar <- purrr::partial(bslib::sidebar, width = 300)
 
 card <- purrr::partial(
   bslib::card,
@@ -440,7 +440,8 @@ ui <- page_fillable(
         accordion_panel(
           "How it works",
           tags$small(htmltools::includeMarkdown("readme.md"))
-        )
+        ),
+        accordion_panel("Resources", tags$small(htmltools::includeMarkdown("resources.md")))
       ),
       tags$small(htmltools::includeMarkdown("credits.md"))
     ),

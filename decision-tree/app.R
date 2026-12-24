@@ -100,7 +100,7 @@ ui <- page_fillable(
           tags$small(htmltools::includeMarkdown("readme.md"))
         ),
         accordion_panel(
-          "Inspiration and resources",
+          "Resources",
           tags$small(htmltools::includeMarkdown("resources.md"))
         )
       ),

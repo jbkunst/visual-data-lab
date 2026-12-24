@@ -457,9 +457,9 @@ ui <- page_fillable(
         accordion_panel(
           "How it works",
           tags$small(include_md("readme.md"))
-        )
+        ),
+        accordion_panel("Resources", tags$small(include_md("resources.md")))
       ),
-      
       tags$small(include_md("credits.md"))
     ),
 

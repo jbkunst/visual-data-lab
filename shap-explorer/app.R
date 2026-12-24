@@ -116,7 +116,8 @@ ui <- page_fillable(
           lapply(slider_variables, make_slider)
         ),
         accordion_panel("How it works",
-          tags$small(htmltools::includeMarkdown("readme.md")))
+          tags$small(htmltools::includeMarkdown("readme.md"))),
+        accordion_panel("Resources", tags$small(htmltools::includeMarkdown("resources.md")))
       ),
       tags$small(htmltools::includeMarkdown("credits.md"))
     ),

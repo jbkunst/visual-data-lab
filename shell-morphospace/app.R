@@ -49,7 +49,7 @@ ui <- page_fillable(
     fillable = TRUE,
     padding = "0.75rem",
     sidebar = sidebar(
-      title = "Shell morphospace",
+      title = "Shell Morphospace",
       selectInput("preset", "Start with a shape", choices = names(presets)),
       sliderInput(
         "w",
@@ -79,7 +79,7 @@ ui <- page_fillable(
             tags$p("The angle \\(\\theta\\) follows four spiral turns, from \\(-8\\pi\\) to \\(0\\). The angle \\(\\varphi\\) runs around the opening, from \\(0\\) to \\(2\\pi\\).")
           ))
         ),
-        accordion_panel("Inspiration and resources", tags$small(htmltools::includeMarkdown("resources.md")))
+        accordion_panel("Resources", tags$small(htmltools::includeMarkdown("resources.md")))
       ),
       tags$small(htmltools::includeMarkdown("credits.md"))
     ),

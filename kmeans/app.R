@@ -359,7 +359,7 @@ ui <- page_fillable(
     fillable = TRUE,
     padding = "0.75rem",
     sidebar = sidebar(
-      title = "K-means",
+      title = "K-means Step by Step",
       withMathJax(),
       
       sliderInput(
@@ -408,7 +408,7 @@ ui <- page_fillable(
           tags$small(include_md("readme.md"))
         ),
         accordion_panel(
-          "Inspiration and resources",
+          "Resources",
           tags$small(include_md("resources.md"))
         )
       ),

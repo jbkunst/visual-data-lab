@@ -37,7 +37,7 @@ ui <- page_fillable(
         actionButton("resample", "New sample", class = "btn-primary btn-sm")),
       accordion(open = FALSE,
         accordion_panel("How it works", tags$small(htmltools::includeMarkdown("readme.md"))),
-        accordion_panel("Inspiration and resources", tags$small(htmltools::includeMarkdown("resources.md")))),
+        accordion_panel("Resources", tags$small(htmltools::includeMarkdown("resources.md")))),
       tags$small(htmltools::includeMarkdown("credits.md"))
     ),
     layout_columns(

@@ -88,7 +88,7 @@ ui <- page_fillable(
           actionButton("suggest", "Suggest", class = "btn-sm w-100")
         ),
         accordion_panel("How it works", tags$small(htmltools::includeMarkdown("readme.md"))),
-        accordion_panel("Inspiration and resources", tags$small(htmltools::includeMarkdown("resources.md")))
+        accordion_panel("Resources", tags$small(htmltools::includeMarkdown("resources.md")))
       ),
       tags$small(htmltools::includeMarkdown("credits.md"))
     ),

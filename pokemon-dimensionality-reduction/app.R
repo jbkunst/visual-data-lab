@@ -202,7 +202,8 @@ ui <- page_fillable(
             ),
             min = 18, max = 40, value = 28, step = 1, ticks = FALSE
           )
-        )
+        ),
+        accordion_panel("Resources", tags$small(htmltools::includeMarkdown("resources.md")))
       ),
       tags$small(htmltools::includeMarkdown("credits.md"))
     ),

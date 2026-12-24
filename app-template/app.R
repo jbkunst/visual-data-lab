@@ -18,7 +18,7 @@ ui <- page_fillable(
     fillable = TRUE,
     padding = "0.75rem",
     sidebar = sidebar(
-      title = "App title",
+      title = "App Title",
       accordion(
         open = FALSE,
         accordion_panel(
