@@ -29,6 +29,9 @@ jobs:
           r-version: release
           use-public-rspm: true
 
+      - name: Check apps
+        run: Rscript --vanilla R/check_apps.R
+
       - name: Setup Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
