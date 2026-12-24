@@ -1,0 +1,5 @@
+Title: Outlier Influence
+Description: Move one observation and compare six regression fits across four model panels.
+ImageAlt: Regression, regression tree, random forest, and nearest-neighbor panels share one movable orange point.
+Categories: machine learning, statistics, regression
+ShinylivePool: standard
