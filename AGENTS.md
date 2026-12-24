@@ -10,8 +10,17 @@ Working principles adapted from [mAI principles](https://github.com/jbkunst/mai-
 - Keep changes local and validate proportionally: calculation checks first, `shiny::testServer()` for reactive behavior, and browser checks for drawing, widgets, and layout. Report what remains unverified.
 - Give one reasoned recommendation, exercise independent judgment, and explain material tradeoffs without overwhelming the user with alternatives.
 
+When creating a new app:
+
+- Start from `app-template/app.R`. Before writing the UI, read the template and the `app.R` of an existing app with a similar interaction or layout. For a multi-panel comparison, see `variable-effects/app.R`.
+- Follow the template's `bslib` layout: `page_fillable()` with `layout_sidebar()` and a 300 px sidebar. Put the app title and controls in the sidebar, followed by the explanatory accordion and visible credits.
+- Put charts in the main area's `layout_columns()`, inside full-screen cards with `card_header()`. Let widgets fill their cards. For comparisons, adjust column widths and row heights there instead of building a custom CSS grid. Use a different layout when the user explicitly requests one.
+
+- When the new app uses chart proxies, enable animation for every visible change they make, including point, series, data, and axis changes. Set animation on the proxy call or on the chart if the method inherits it. For batched changes, animate the final redraw. Verify the transition in the browser.
+
 When editing apps:
 
+- Preserve each existing app's design and implementation decisions unless the user explicitly requests a change to that app. The conventions for new apps do not apply retroactively.
 - Prefer the existing style of the app over introducing helpers or new patterns.
 - Do not add an abstraction unless it removes clear repetition or complexity.
 - Do not build an external framework around the apps; keep app-specific structure inside each app folder.
