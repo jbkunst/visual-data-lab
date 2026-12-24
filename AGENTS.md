@@ -1,38 +1,33 @@
-# Agent Notes
+# Agent notes
 
-This repository values simple, elegant Shiny code over framework-like abstractions.
+Follow [mAI principles](https://github.com/jbkunst/mai-principles). Keep Shiny code simple and readable.
 
-Working principles adapted from [mAI principles](https://github.com/jbkunst/mai-principles):
+## Scope and workflow
 
-- Start with the smallest working input-to-output flow. Check existing Shiny, bslib, package, and app capabilities before adding custom code or dependencies.
-- Questions and reviews authorize discussion, not implementation. Direct implementation requests authorize that scope; commits, pushes, publishing, and deployment require separate authorization.
-- Favor readable, explainable code. Document assumptions and non-obvious decisions, especially statistical transformations and data splits.
-- Keep changes local and validate proportionally: calculation checks first, `shiny::testServer()` for reactive behavior, and browser checks for drawing, widgets, and layout. Report what remains unverified.
-- Give one reasoned recommendation, exercise independent judgment, and explain material tradeoffs without overwhelming the user with alternatives.
+- Questions and reviews authorize discussion. Implement only requested changes. Commits, pushes, publishing and deployment each require separate authorization.
+- For a new app, read `app-template/app.R` and a similar app first. See `variable-effects/app.R` for comparisons. Start with the smallest working input-to-output flow.
+- For edits, preserve unrelated design and behavior. Apply the layout defaults below to new apps and requested UI changes. Respect explicit user choices.
+- Prefer existing Shiny, bslib and package features. Keep app code in its folder. Add helpers only to remove clear repetition or complexity. Reserve shared scripts for repository tasks.
+- Document non-obvious assumptions, transformations and data splits. Give one recommendation and explain material tradeoffs.
 
-When creating a new app:
+## Layout defaults
 
-- Start from `app-template/app.R`. Before writing the UI, read the template and the `app.R` of an existing app with a similar interaction or layout. For a multi-panel comparison, see `variable-effects/app.R`.
-- Follow the template's `bslib` layout: `page_fillable()` with `layout_sidebar()` and a 300 px sidebar. Put the app title and controls in the sidebar, followed by the explanatory accordion and visible credits.
-- Put charts in the main area's `layout_columns()`, inside full-screen cards with `card_header()`. Let widgets fill their cards. For comparisons, adjust column widths and row heights there instead of building a custom CSS grid. Use a different layout when the user explicitly requests one.
+- Use `vdltheme::theme_vdl()` and, for Highcharter, `vdltheme::highcharter_theme_vdl()`. Preserve the custom Pokémon and Matrix themes.
+- Use `page_fillable(padding = 0)` with `layout_sidebar(fillable = TRUE, padding = "0.75rem")`. Set the sidebar width to 300 px. Preserve specialized layouts such as the two sidebars in `knn-umap-digits`.
+- Set the sidebar title to the `Title` in `DESCRIPTION`. Start controls directly below it. Avoid decorative rules and spacers. Group related controls by purpose.
+- Use `layout_columns(gap = "0.75rem")` for the main grid. Adjust column widths and row heights there. Give charts full-screen cards with `card_header()` and zero body padding so widgets fill the available space.
+- In new apps, animate visible proxy changes to points, series, data and axes. Set animation on the call or inherited chart options. Animate the final redraw for batches and verify transitions in a browser.
 
-- When the new app uses chart proxies, enable animation for every visible change they make, including point, series, data, and axis changes. Set animation on the proxy call or on the chart if the method inherits it. For batched changes, animate the final redraw. Verify the transition in the browser.
+## Sidebar help and credits
 
-When editing apps:
+End the controls with `accordion(open = FALSE)`. Render Markdown with `tags$small()`. Keep labels and instructions short. These limits apply to existing and new apps.
 
-- Preserve each existing app's design and implementation decisions unless the user explicitly requests a change to that app. The conventions for new apps do not apply retroactively.
-- Prefer the existing style of the app over introducing helpers or new patterns.
-- Do not add an abstraction unless it removes clear repetition or complexity.
-- Do not build an external framework around the apps; keep app-specific structure inside each app folder.
-- Use shared scripts only for repository tasks such as building the catalog, exporting Shinylive apps, or publishing.
-- Do not run `R/build_site.R` locally. GitHub Actions owns the site build and generated `apps.yml` and `docs/` outputs.
-- Preserve the Shinylive pool strategy: every public Shinylive app declares `ShinylivePool`, and apps are grouped by their dominant dependency stack to reduce cold-start downloads while reusing the browser cache within a pool. Prefer a few meaningful pools over one pool per app.
-- Treat pool names as technical dependency profiles, not editorial categories: `standard` is the common Highcharter-centered stack, `modeling` is the ggplot2/modeling stack, `extended` is for less common specialized stacks such as Plotly, and `light` is for small focused dependency sets.
-- Keep UI text and educational flow simple.
-- Use `vdltheme::theme_vdl()` and, when needed, `vdltheme::highcharter_theme_vdl()` instead of defining app-local themes. Pokémon and Matrix are the visual-theme exceptions.
-- Make small, reviewable changes.
-- Avoid clever workarounds for fragile browser behavior; stop and report tradeoffs.
-- Use `readme.md` for "How it works", optional `resources.md` for references, and `credits.md` for the visible signature.
-- Keep every app's "How it works" to one or two short paragraphs, at most 80 words, explaining what to change and observe. No headings, lists, derivations, implementation details, or deployment instructions.
-- Keep "Resources" / "Inspiration and resources" equally small: at most four references and 60 words in `resources.md`. Include only useful links or citations, not explanations or technical notes. Never move an oversized "How it works" into "Resources"; shorten or remove the excess. Both limits apply to all existing and new apps.
-- Put explanatory markdown inside an accordion before credits.
+- **How it works** uses `readme.md`. Explain what to change and observe in one or two paragraphs totaling at most 80 words. Omit headings, lists, derivations, implementation and deployment details.
+- **Resources** is the last panel when `resources.md` exists. Include up to four links or citations totaling at most 60 words. Keep explanations out of this file.
+- Show `credits.md` directly below the accordion so the signature stays visible when collapsed.
+
+## Verification and publishing
+
+- Match checks to the change. Check calculations first, use `shiny::testServer()` for reactive logic and a browser for drawing, widgets and layout. Report unverified behavior and fragile browser issues instead of adding workarounds.
+- Never run `R/build_site.R` locally. GitHub Actions builds the site and generates `apps.yml` and `docs/`.
+- Declare `ShinylivePool` in each public Shinylive app's `DESCRIPTION`. Group by dominant dependencies to reuse browser caches and limit cold starts. Use `standard` for Highcharter, `modeling` for ggplot2/modeling, `extended` for specialized stacks such as Plotly and `light` for small dependency sets. Avoid per-app pools.
