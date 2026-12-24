@@ -2272,7 +2272,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "3f9a466ffc97dd1101e5eee93f71936b"
+      "checksum": "bb89c380921b21c67ba3475e3b51d889"
     },
     "credits.md": {
       "checksum": "08434e8dae13396013640c0ac0ba87da"
@@ -2283,8 +2283,11 @@
     "readme.md": {
       "checksum": "93b95d1fb5681081f6a2628a0a2920c1"
     },
+    "resources.md": {
+      "checksum": "1b1fc9545bf1699a691b245cd18ac648"
+    },
     "screenshot.png": {
-      "checksum": "38aade3348eac68518868513722c2cef"
+      "checksum": "4f5c6e23e1ad5fc77d4c7073aadd5214"
     }
   },
   "users": null

@@ -2806,7 +2806,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "68d43a345cd20c6b521d15b1d6b56703"
+      "checksum": "77b4be0845f370fdcb325821d38048a3"
     },
     "app_helpers.R": {
       "checksum": "fbe7da64635c9519dc57da35b6611d46"
@@ -2815,12 +2815,12 @@
       "checksum": "08434e8dae13396013640c0ac0ba87da"
     },
     "DESCRIPTION": {
-      "checksum": "694c523bca7d491d3a0ea761e9aad55f"
+      "checksum": "6ee055586cac0cc22ab5824ffe4e4b94"
     },
     "pokemon-data.rds": {
       "checksum": "097e00723490098e7d4b92f8cdc900c1"
     },
-    "PokemonSolid.ttf": {
+    "www/PokemonSolid.ttf": {
       "checksum": "36d26dbcd032a9d91d891c9f22dfdec6"
     },
     "prepare_data.R": {
@@ -2829,8 +2829,11 @@
     "readme.md": {
       "checksum": "923a66d10183558bff3c31393d462571"
     },
+    "resources.md": {
+      "checksum": "3a9885f9d95c9b5eb1c22a812374a30f"
+    },
     "screenshot.png": {
-      "checksum": "d38cb2372e55c1895f8019ed6b8d1cad"
+      "checksum": "861eaa50cec513808f514caca05547ab"
     },
     "styles.css": {
       "checksum": "c5512c61757f443da53a93ba91dab100"

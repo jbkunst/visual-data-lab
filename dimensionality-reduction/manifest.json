@@ -3607,10 +3607,10 @@
   },
   "files": {
     "app.R": {
-      "checksum": "14e6761665f723ddb3411470b5b0445b"
+      "checksum": "0c2ddcb311a3dbb9da4094ce78136825"
     },
     "credits.md": {
-      "checksum": "3bc3e08fd06da6533daa2ec18d02552d"
+      "checksum": "08434e8dae13396013640c0ac0ba87da"
     },
     "data/fashion-mnist.rds": {
       "checksum": "d316e50c830870cf039c40b112b9b8a2"
@@ -3622,19 +3622,19 @@
       "checksum": "63ea95ff7e7aa5af3c6fd4d2da3729b8"
     },
     "DESCRIPTION": {
-      "checksum": "9cca58b3b3a4ace49d30dbd4b064a97b"
+      "checksum": "3ad3430e4afd18c2db0edb7af53d9bda"
     },
     "download_data.R": {
-      "checksum": "20b900370823368c286182b37dde6b25"
+      "checksum": "e373395aec2a46a9bf0a1e5981f19f74"
     },
     "readme.md": {
-      "checksum": "09e30a4d74526765ad2d5c437e2b31a3"
+      "checksum": "8fa81171ab2e657b8ebdd4cc77fba56f"
     },
     "resources.md": {
-      "checksum": "6660ca78f8b80cdce2cb2b786535a7ac"
+      "checksum": "cf60a907d92f075e4a27ae13bc7e8dd6"
     },
     "screenshot.png": {
-      "checksum": "346c051ab89407cd78d3fed02b54e9b6"
+      "checksum": "4f914e8ae14119703ba512e0b0a9deaf"
     }
   },
   "users": null

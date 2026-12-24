@@ -2997,28 +2997,31 @@
   },
   "files": {
     "app.R": {
-      "checksum": "f658ce9ebde8cfe6906e3348b667ea54"
+      "checksum": "e8cf210223744792ca90bde2dd91b63a"
     },
     "app_no_sync.R": {
-      "checksum": "6a0853a2cdf7e495351a6e18db280fe1"
+      "checksum": "f50b68ac4920a7f826ff82d2fa83ff11"
     },
     "camera-sync-notes.md": {
-      "checksum": "6fcc6e904f13b03c6b1e9d1db3fa7847"
+      "checksum": "9de0f7652bc53dd68fdf5166916654a3"
     },
     "credits.md": {
-      "checksum": "3bc3e08fd06da6533daa2ec18d02552d"
+      "checksum": "08434e8dae13396013640c0ac0ba87da"
     },
     "DESCRIPTION": {
-      "checksum": "dc66fe542925f1267eaa72a0b65408ec"
+      "checksum": "7b8e7e5ded00af765e7f43a69aadced3"
     },
     "readme.md": {
-      "checksum": "fb0c7afaf5198ad49df06dc2aee64332"
+      "checksum": "ebd72a0f1bfbacb6a7936904b01c4766"
+    },
+    "resources.md": {
+      "checksum": "b0898ab0d1001bf069a865d68cdc22a3"
     },
     "screenshot.png": {
-      "checksum": "2c15c4041a75926d7122dda61477afdc"
+      "checksum": "eac368a2eb3761c165f7eaeadd2bdae9"
     },
     "www/camera-sync.js": {
-      "checksum": "a7e32397959d5cafdb5158e94f3554e6"
+      "checksum": "83978fc8906531ad16a90f5d204b6f59"
     },
     "www/imgs/big hero 6.jpg": {
       "checksum": "1076e07891931f901acfdd5229531202"
