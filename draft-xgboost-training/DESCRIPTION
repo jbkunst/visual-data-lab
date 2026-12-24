@@ -1,0 +1,6 @@
+Title: XGBoost Training
+Description: Adjust XGBoost parameters and compare training and validation curves to spot overfitting in a credit model.
+ImageAlt: Training and validation curves, gradient diagnostics and borrower predictions at a selected boosting step.
+Categories: machine learning, credit risk, classification
+Runtime: server
+Status: draft
