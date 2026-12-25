@@ -28,7 +28,9 @@ remotes::install_github(
   ref = "vdltheme-v0.0.5",
   upgrade = "never"
 )
-install.packages("highcharter", repos = c("https://jbkunst.r-universe.dev", "https://cloud.r-project.org"))
+# Install dependencies first, then use only the repository with the webR build.
+install.packages(c("htmlwidgets", "purrr", "zoo", "dplyr", "stringr", "yyjsonr", "yaml"))
+install.packages("highcharter", repos = "https://jbkunst.r-universe.dev", type = "source")
 ```
 
 ## Add an experiment

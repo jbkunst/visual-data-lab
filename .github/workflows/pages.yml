@@ -44,6 +44,7 @@ jobs:
             any::dplyr
             any::fs
             any::glue
+            any::htmlwidgets
             any::httpuv
             any::markdown
             any::purrr
@@ -53,6 +54,8 @@ jobs:
             any::tibble
             any::webshot2
             any::yaml
+            any::yyjsonr
+            any::zoo
             github::jbkunst/klassets@v0.1.2
             github::jbkunst/celavi@v0.1.2
             github::jbkunst/risk3r@v0.1.2
@@ -62,7 +65,15 @@ jobs:
       - name: Install highcharter from its webR package repository
         shell: Rscript {0}
         run: |
-          install.packages("highcharter", repos = c("https://jbkunst.r-universe.dev", Sys.getenv("RSPM", "https://cloud.r-project.org")))
+          # Mixing repositories lets CRAN's 12.x outrank the 0.x webR build.
+          repo <- "https://jbkunst.r-universe.dev"
+          install.packages("highcharter", repos = repo, type = "source", dependencies = FALSE)
+          chart <- packageDescription("highcharter")
+          if (!is.list(chart)) stop("highcharter was not installed")
+          if (!identical(chart$Repository, repo) || !isTRUE(nzchar(chart$RemoteSha, keepNA = TRUE))) {
+            stop("Expected highcharter from ", repo, " with a RemoteSha. Found ", chart$Version, " from ", chart$Repository)
+          }
+          message("highcharter ", chart$Version, " from ", chart$Repository, " @ ", chart$RemoteSha)
 
       - name: Cache Shinylive assets and packages
         uses: actions/cache@v4
