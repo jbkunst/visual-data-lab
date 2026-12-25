@@ -1,3 +1,3 @@
-Drag the orange point in any panel to see how predictions change. Compare least squares with Huber in the regression panel, and compare the mean with the median of the same five neighbors in the nearest-neighbor panel.
+Drag the orange point and release it to refit the models. Hover over a curve to compare predictions at the same X across all four panels. Compare least squares with Huber and the mean with the median of the same five neighbors.
 
-Switch between linear, U-shaped, and S-shaped data, draw a new sample, or move the point at random. All four panels use the same observations. Inspired by [this demonstration of outlier influence](https://www.instagram.com/reels/DhRUP5WN-jp/).
+Switch between linear, U-shaped, and S-shaped data, draw a new sample, or move the point at random. Inspired by [this demonstration of outlier influence](https://www.instagram.com/reels/DhRUP5WN-jp/).

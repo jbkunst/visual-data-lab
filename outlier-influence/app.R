@@ -68,7 +68,7 @@ ui <- page_fillable(
       radioButtons("pattern", tags$small("Data pattern"), c("Linear", "Curved", "S-shaped")),
       actionButton("new_sample", "New sample"),
       actionButton("randomize", "Randomize point"),
-      tags$small("Drag the orange point in any panel to refit all six models."),
+      tags$small("Drag the orange point. Release to refit all six models."),
       accordion(
         open = FALSE,
         accordion_panel("How it works", tags$small(htmltools::includeMarkdown("readme.md")))
@@ -115,8 +115,12 @@ server <- function(input, output, session) {
       chart <- highchart() |>
         hc_chart(animation = list(duration = 100), events = list(load = drag_handler)) |>
         hc_plotOptions(series = list(states = list(inactive = list(opacity = 1))),
+                       # Only predictions share the same X grid across panels.
+                       scatter = list(enableMouseTracking = FALSE),
                        line = list(marker = list(enabled = FALSE))) |>
-        hc_legend(enabled = TRUE) |> hc_tooltip(enabled = TRUE) |>
+        hc_legend(enabled = TRUE) |>
+        hc_connect("outlier-fits", sync = "hover") |>
+        hc_tooltip(shared = TRUE, valueDecimals = 2, headerFormat = "<b>X = {point.x:.2f}</b><br/>") |>
         hc_xAxis(min = 0, max = 10, tickInterval = 2) |>
         hc_yAxis(min = 0, max = 10, tickInterval = 2, title = list(text = "")) |>
         hc_add_series(type = "scatter", id = "sample", name = "Training sample",
