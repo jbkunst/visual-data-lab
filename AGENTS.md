@@ -4,7 +4,7 @@ Follow [mAI principles](https://github.com/jbkunst/mai-principles). Keep Shiny c
 
 ## Scope and workflow
 
-- Questions and reviews authorize discussion. Implement only requested changes. Commits, pushes, publishing and deployment each require separate authorization.
+- During design iteration, apply the recommended change within the scope under review so the user can try it directly. Honor requests for discussion only. Commits, pushes, publishing and deployment each require separate authorization.
 - For a new app, read `app-template/app.R` and a similar app first. See `variable-effects/app.R` for comparisons. Start with the smallest working input-to-output flow.
 - For edits, preserve unrelated design and behavior. Apply the layout defaults below to new apps and requested UI changes. Respect explicit user choices.
 - Prefer existing Shiny, bslib and package features. Keep app code in its folder. Add helpers only to remove clear repetition or complexity. Reserve shared scripts for repository tasks.
@@ -13,6 +13,9 @@ Follow [mAI principles](https://github.com/jbkunst/mai-principles). Keep Shiny c
 ## Layout defaults
 
 - Use `vdltheme::theme_vdl()` and, for Highcharter, `vdltheme::highcharter_theme_vdl()`. Preserve the custom Pokémon and Matrix themes.
+- Change the shared primary color in `theme_vdl()`. Shiny action buttons, links, checked controls, sliders and the first Highcharter series inherit it. For a custom widget, read `--bs-primary` in the browser or `bslib::bs_get_variables(apptheme, "primary")` in R. Keep colors that convey data meaning, such as classification outcomes. After a palette change, check a button, a link, a selected control and a chart in the browser.
+- When sample points provide context for fitted curves and their color carries no data meaning, use Open Color Gray 6 (`#868E96`) for the sample and the theme primary for the main fit. Give a draggable observation a distinct accent, as in `outlier-influence`.
+- Inherit axis lines, ticks and gridlines from the Highcharter theme. Override them only when the chart calls for a different presentation.
 - Use `page_fillable(padding = 0)` with `layout_sidebar(fillable = TRUE, padding = "0.75rem")`. Set the sidebar width to 300 px. Preserve specialized layouts such as the two sidebars in `knn-umap-digits`.
 - Set the sidebar title to the `Title` in `DESCRIPTION`. Start controls directly below it. Avoid decorative rules and spacers. Group related controls by purpose.
 - Use `layout_columns(gap = "0.75rem")` for the main grid. Adjust column widths and row heights there. Give charts full-screen cards with `card_header()` and zero body padding so widgets fill the available space.
