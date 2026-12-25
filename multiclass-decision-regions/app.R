@@ -480,7 +480,7 @@ model_card <- function(id, model) {
   card(
     card_header(div(
       class = "d-flex justify-content-between align-items-center gap-2 w-100",
-      tags$span(class = "fs-6 fw-semibold", model$label),
+      tags$span(model$label),
       uiOutput(
         paste0(id, "_order_value"), inline = TRUE,
         class = "ms-auto text-end"
@@ -554,8 +554,8 @@ ui <- page_fillable(
           "Model family" = "family"
         )
       ),
-      actionButton("resample", "New sample", class = "btn-primary w-100"),
-      actionButton("compare", "Compare results", class = "btn-outline-primary w-100"),
+      actionButton("resample", "New sample", width = "100%"),
+      actionButton("compare", "Compare results", width = "100%"),
       uiOutput("class_legend"),
       uiOutput("axis_labels"),
       uiOutput("surface_note"),

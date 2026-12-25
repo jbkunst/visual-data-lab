@@ -13,8 +13,7 @@ card <- purrr::partial(
   wrapper = purrr::partial(bslib::card_body, padding = 0)
 )
 colors <- bs_get_variables(apptheme, c("primary", "secondary", "orange", "success"))
-axis_marks <- list(lineWidth = 1, tickWidth = 1, tickLength = 5, tickPosition = "outside")
-options(highcharter.theme = highcharter_theme_vdl(xAxis = axis_marks, yAxis = axis_marks))
+options(highcharter.theme = highcharter_theme_vdl())
 
 # data and models ---------------------------------------------------------
 
@@ -64,7 +63,7 @@ ui <- page_fillable(
   layout_sidebar(
     fillable = TRUE, padding = "0.75rem",
     sidebar = sidebar(
-      title = "Outlier Influence",
+      title = tags$header(class = "sidebar-title fw-light", "Outlier Influence"),
       radioButtons("pattern", tags$small("Data pattern"), c("Linear", "Curved", "S-shaped")),
       actionButton("new_sample", "New sample"),
       actionButton("randomize", "Randomize point"),
@@ -124,7 +123,7 @@ server <- function(input, output, session) {
         hc_xAxis(min = 0, max = 10, tickInterval = 2) |>
         hc_yAxis(min = 0, max = 10, tickInterval = 2, title = list(text = "")) |>
         hc_add_series(type = "scatter", id = "sample", name = "Training sample",
-                      data = list_parse(isolate(train())), color = colors[["secondary"]],
+                      data = list_parse(isolate(train())), color = "#868E96",
                       marker = list(radius = 2.5), showInLegend = FALSE)
 
       for (i in seq_along(members)) {

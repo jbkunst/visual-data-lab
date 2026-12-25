@@ -51,13 +51,11 @@ chart_header_help <- function(title, help) {
   card_header(
     div(
       class = "d-flex align-items-center gap-1",
-      style = "font-weight: 400;",
       span(title),
       tooltip(
         tags$span(
           "ⓘ",
           class = "text-muted",
-          style = "font-weight: 400;",
           tabindex = "0"
         ),
         help,
