@@ -3,6 +3,7 @@
 #' @param base_font Base font passed to [bslib::bs_theme()].
 #' @param tooltip_bg Background color for Bootstrap tooltips.
 #' @param tooltip_color Text color for Bootstrap tooltips.
+#' @param primary Primary Bootstrap color for actions, links and controls.
 #' @param ... Additional arguments passed to [bslib::bs_theme()].
 #'
 #' @return A `bslib` theme.
@@ -11,10 +12,12 @@ theme_vdl <- function(
   base_font = font_vdl(),
   tooltip_bg = "#f1f3f5",
   tooltip_color = "#343a40",
-  ...
+  ...,
+  primary = "#4C60D8"
 ) {
   theme <- bslib::bs_theme(
     base_font = base_font,
+    primary = primary,
     "tooltip-bg" = tooltip_bg,
     "tooltip-color" = tooltip_color,
     "tooltip-opacity" = 1,
@@ -24,6 +27,8 @@ theme_vdl <- function(
   bslib::bs_add_rules(
     theme,
     paste(
+      ".btn.action-button { @extend .btn-primary; }",
+      ".bslib-card { --bslib-dashboard-card-header-font-weight: 500; }",
       ".tooltip-inner { border: 1px solid #ced4da; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.08); }",
       ".bs-tooltip-top .tooltip-arrow::before, .bs-tooltip-auto[data-popper-placement^='top'] .tooltip-arrow::before { filter: drop-shadow(0 1px 0 #ced4da); }",
       ".bs-tooltip-end .tooltip-arrow::before, .bs-tooltip-auto[data-popper-placement^='right'] .tooltip-arrow::before { filter: drop-shadow(-1px 0 0 #ced4da); }",
@@ -41,7 +46,7 @@ font_vdl <- function() {
   font$html_deps <- htmltools::tagFunction(function() {
     htmltools::htmlDependency(
       name = "ibm-plex-sans-vdl",
-      version = "0.0.2",
+      version = "0.0.4",
       src = c(file = fonts_dir),
       stylesheet = "fonts.css"
     )
@@ -62,6 +67,10 @@ highcharter_theme_vdl <- function(...) {
   }
 
   theme <- theme_vdl()
+  axis_marks <- list(
+    lineWidth = 1, gridLineWidth = 1, tickWidth = 1,
+    tickLength = 5, tickPosition = "outside"
+  )
   defaults <- highcharter::hc_theme(
     chart = list(style = list(fontFamily = "IBM Plex Sans, sans-serif")),
     legend = list(itemStyle = list(fontWeight = "normal")),
@@ -77,7 +86,8 @@ highcharter_theme_vdl <- function(...) {
       borderWidth = 1,
       style = list(color = "#343a40")
     ),
-    xAxis = list(gridLineWidth = 1),
+    xAxis = axis_marks,
+    yAxis = axis_marks,
     plotOptions = list(
       spline = list(marker = list(enabled = FALSE, symbol = "circle")),
       line = list(marker = list(enabled = FALSE, symbol = "circle")),

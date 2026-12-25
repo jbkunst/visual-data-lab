@@ -1,5 +1,13 @@
 @font-face {
   font-family: "IBM Plex Sans";
+  src: url("ibm-plex-sans-300-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
   src: url("ibm-plex-sans-400-normal.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
@@ -11,6 +19,14 @@
   src: url("ibm-plex-sans-400-italic.woff2") format("woff2");
   font-style: italic;
   font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("ibm-plex-sans-500-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
   font-display: swap;
 }
 

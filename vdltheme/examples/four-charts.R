@@ -3,7 +3,6 @@ library(bslib)
 library(highcharter)
 
 source("vdltheme/R/theme.R", local = TRUE)
-ticks <- list(lineWidth = 1, tickWidth = 1, tickLength = 5, tickPosition = "outside")
 types <- c(line = "Line", scatter = "Scatter", column = "Columns", bar = "Horizontal bars")
 values <- c(2, 5, 3, 8, 6)
 
@@ -20,8 +19,8 @@ ui <- page_fluid(
 
 server <- function(input, output, session) {
   theme <- reactive({
-    if (input$match) highcharter_theme_vdl(xAxis = ticks, yAxis = ticks)
-    else highcharter_theme_vdl()
+    if (input$match) highcharter_theme_vdl()
+    else highcharter_theme_vdl(yAxis = list(lineWidth = 0, tickWidth = 0))
   })
   for (id in names(types)) local({
     type <- id

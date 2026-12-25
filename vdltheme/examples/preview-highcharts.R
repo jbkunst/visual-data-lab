@@ -6,7 +6,7 @@ library(highcharter)
 source("vdltheme/R/theme.R", local = TRUE)
 
 # Edit these values to try different axis lines and ticks in the second chart.
-axis_marks <- list(lineWidth = 1, tickWidth = 1, tickLength = 5, tickPosition = "outside")
+axis_marks <- list(tickLength = 10, tickPosition = "inside")
 
 example_chart <- function(theme) {
   highchart() |>
@@ -21,7 +21,7 @@ ui <- page_fluid(
   theme = theme_vdl(),
   layout_columns(
     card(card_header("VDL default"), highchartOutput("default")),
-    card(card_header("Matching axis ticks"), highchartOutput("adjusted"))
+    card(card_header("Longer inward ticks"), highchartOutput("adjusted"))
   )
 )
 
