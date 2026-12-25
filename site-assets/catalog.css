@@ -46,7 +46,7 @@ body.catalog-page {
   color: #31546d;
   font-family: "IBM Plex Sans", sans-serif;
   font-size: .78rem;
-  font-weight: 400;
+  font-weight: 300;
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -79,11 +79,51 @@ body.catalog-page .quarto-title-banner .description {
   margin-top: .65rem;
   color: #31546d;
   font-size: 1.05rem;
+  font-weight: 300;
   line-height: 1.55;
 }
 
+/* Match the blog's light editorial hierarchy without changing app themes. */
+body.catalog-page #quarto-content {
+  padding-top: 2rem;
+}
+
+body.catalog-page .quarto-listing-category-title,
+body.catalog-page .quarto-listing-category .category,
 body.catalog-page .quarto-listing .listing-title {
   font-family: "IBM Plex Sans", sans-serif;
+  font-weight: 300;
+}
+
+body.catalog-page .quarto-listing-category .category.active {
+  font-weight: 400;
+}
+
+body.catalog-page .quarto-listing .listing-title {
+  color: #102a43;
+  line-height: 1.25;
+}
+
+body.catalog-page .quarto-listing .listing-description {
+  color: #31546d;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+body.catalog-page .quarto-listing .listing-category {
+  font-weight: 300;
+  color: #31546d;
+  border-color: #dbe4ec;
+}
+
+body.catalog-page .quarto-grid-item {
+  border-color: #dbe4ec;
+  box-shadow: none;
+}
+
+body.catalog-page .quarto-grid-link:focus-visible {
+  outline: 2px solid #31546d;
+  outline-offset: 3px;
 }
 
 @media (max-width: 700px) {

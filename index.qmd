@@ -23,7 +23,5 @@ listing:
       - image-alt
 ---
 
-Explore data, statistical models, and machine-learning algorithms through small interactive experiments.
-
 :::{#apps-list}
 :::
