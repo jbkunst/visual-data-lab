@@ -126,6 +126,6 @@ Run `Rscript --vanilla R/check_apps.R` from the root. This is the first check af
 
 ### Release vdltheme
 
-1. Bump the version in [vdltheme/DESCRIPTION](vdltheme/DESCRIPTION) and commit the package changes. Publish a release tagged `vdltheme-v<version>` from that commit.
+1. Bump the version in [vdltheme/DESCRIPTION](vdltheme/DESCRIPTION), update `VDLTHEME_TAG` in [Pages](.github/workflows/pages.yml) and the install example above, check the package and affected apps, and commit locally. Push only the new `vdltheme-v<version>` tag and publish the matching release from that commit; do not push `main` yet.
 2. Check the [WebAssembly workflow](.github/workflows/release-vdltheme-wasm.yml). It builds the tagged package on Ubuntu 24.04 using `r-wasm/actions@v3` and the local composite action. Verify that `library.data.gz` and `library.js.metadata` are attached to the release. To rebuild an existing tag, run `gh workflow run release-vdltheme-wasm.yml -f tag=vdltheme-v0.0.6` with the appropriate tag.
-3. Update the Pages pin and the install example above. Install the GitHub tag locally to preserve the remote metadata Shinylive needs. Refresh affected Connect manifests and check a Shinylive export. Keep fonts bundled and dependencies available to webR.
+3. Verify the assets are downloadable from that exact published release. Install the GitHub tag locally to preserve the remote metadata Shinylive needs, refresh affected Connect manifests and check a Shinylive export. Keep fonts bundled and dependencies available to webR. Only then push `main` and verify the Pages build and deploy. App-only changes reuse the existing release.

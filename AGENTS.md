@@ -35,8 +35,11 @@ End the controls with `accordion(open = FALSE)`. Render Markdown with `tags$smal
 - Never run `R/build_site.R` locally. GitHub Actions builds the site and generates `apps.yml` and `docs/`.
 - Declare `ShinylivePool` in each public Shinylive app's `DESCRIPTION`. Group by dominant dependencies to reuse browser caches and limit cold starts. Use `standard` for Highcharter, `modeling` for ggplot2/modeling, `extended` for specialized stacks such as Plotly and `light` for small dependency sets. Avoid per-app pools.
 
-### Publishing a vdltheme release
+### Publishing and deploying
 
-1. Bump the package version and check the package. With authorization to publish, push the matching `vdltheme-v<version>` tag and publish the GitHub release from the checked commit.
-2. Wait for `Release vdltheme WebAssembly` to succeed. Verify that the matching **remote release** contains both `library.data.gz` and `library.js.metadata`. If publication is blocked or either asset is missing, keep the existing Pages pin on `main`.
-3. Once both assets are available, open a PR updating the pin in `.github/workflows/pages.yml` and the install example in `README.md`. Merge after the Pages `build` job passes on the PR. Verify the deployment for the merged commit. See [Release vdltheme](README.md#release-vdltheme) for package and manifest details.
+- Keep the two workflows: `Release vdltheme WebAssembly` for package releases and `Build and deploy site` for Pages. Only `main` deploys.
+- App-only changes: test locally, then commit and push to `main` with authorization. No PR is required.
+- If `vdltheme` changes, bump `vdltheme/DESCRIPTION`, update `VDLTHEME_TAG` in `.github/workflows/pages.yml` and the README install example, and check the package and affected apps. Commit locally.
+- With publication authorization, push **only the new tag** `vdltheme-v<version>` from that checked commit, publish its GitHub release, and wait for the WebAssembly workflow. Never move an existing tag.
+- Verify the matching remote release is published and both `library.data.gz` and `library.js.metadata` are downloadable. If either is missing, do not push `main` with the new pin.
+- Only then push `main` and verify the Pages build and deployment for that commit. Pages checks the remote tag and WASM assets before installing R dependencies. See [Release vdltheme](README.md#release-vdltheme) for details.

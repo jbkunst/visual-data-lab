@@ -18,10 +18,38 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GITHUB_PAT: ${{ github.token }}
+      VDLTHEME_TAG: vdltheme-v0.0.6
 
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      - name: Verify vdltheme release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$VDLTHEME_TAG" >/dev/null; then
+            echo "::error::Missing remote tag $VDLTHEME_TAG. Publish the package before pushing main."
+            exit 1
+          fi
+          if ! gh release view "$VDLTHEME_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft == false' | grep -qx true; then
+            echo "::error::Release $VDLTHEME_TAG is missing or is still a draft."
+            exit 1
+          fi
+          assets_dir="$(mktemp -d)"
+          trap 'rm -rf "$assets_dir"' EXIT
+          if ! gh release download "$VDLTHEME_TAG" --repo "$GITHUB_REPOSITORY" --dir "$assets_dir" \
+            --pattern library.data.gz --pattern library.js.metadata; then
+            echo "::error::WASM assets for $VDLTHEME_TAG are not available. Wait for Release vdltheme WebAssembly."
+            exit 1
+          fi
+          for asset in library.data.gz library.js.metadata; do
+            if [ ! -s "$assets_dir/$asset" ]; then
+              echo "::error::Missing or empty $asset in $VDLTHEME_TAG."
+              exit 1
+            fi
+          done
 
       - name: Setup R
         uses: r-lib/actions/setup-r@v2
@@ -60,7 +88,7 @@ jobs:
             github::jbkunst/celavi@v0.1.2
             github::jbkunst/risk3r@v0.1.2
             github::jbkunst/shinymodist@dev
-            github::jbkunst/visual-data-lab/vdltheme@vdltheme-v0.0.6
+            github::jbkunst/visual-data-lab/vdltheme@${{ env.VDLTHEME_TAG }}
 
       - name: Install highcharter from its webR package repository
         shell: Rscript {0}
@@ -79,26 +107,26 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/shinylive
-          key: ${{ runner.os }}-shinylive-${{ hashFiles('**/app.R', 'vdltheme/**', 'R/build_site.R') }}
+          key: ${{ runner.os }}-shinylive-${{ env.VDLTHEME_TAG }}-${{ hashFiles('**/app.R', 'vdltheme/**', 'R/build_site.R', '.github/workflows/pages.yml') }}
           restore-keys: |
-            ${{ runner.os }}-shinylive-
+            ${{ runner.os }}-shinylive-${{ env.VDLTHEME_TAG }}-
 
       - name: Build site
         shell: Rscript {0}
         run: source("R/build_site.R")
 
       - name: Configure Pages
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
           path: docs
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:
