@@ -71,7 +71,6 @@ options(
   highcharter.theme = highcharter_theme_vdl(
     exporting = list(enabled = FALSE),
     credits = list(enabled = FALSE),
-    legend = list(itemStyle = list(fontWeight = "normal")),
     plotOptions = list(
       series = list(
         dataLabels = list(style = list(fontWeight = "normal", textOutline = "none"))
@@ -86,7 +85,7 @@ safe_divide <- function(x, y) {
   x / y
 }
 
-xy_data <- function(x, y, digits = 3) {
+xy_data <- function(x, y, digits = 8) {
   Map(function(.x, .y) list(round(.x, digits), round(.y, digits)), x, y)
 }
 
@@ -131,14 +130,14 @@ ui <- page_fillable(
       modist_input(
         "negative_distribution",
         family = "normal",
-        value = list(mu = -1, sigma = 1),
+        value = list(mu = -1, sigma = 1.5),
         domain = c(-5, 5)
       ),
       tags$small("Positive distribution"),
       modist_input(
         "positive_distribution",
         family = "normal",
-        value = list(mu = 1, sigma = 1),
+        value = list(mu = 1, sigma = 1.5),
         domain = c(-5, 5)
       ),
 
@@ -261,7 +260,10 @@ server <- function(input, output, session) {
       )
     )
 
-    densities
+    # Both adjacent fills must reach the exact threshold at the same height.
+    boundary <- densities[densities$score == threshold, , drop = FALSE]
+    boundary$region <- ifelse(boundary$observed == "Negative", "TN", "FN")
+    rbind(densities, boundary)
   })
 
   roc_data <- reactive({
@@ -472,7 +474,8 @@ server <- function(input, output, session) {
         id = "confusion", data = list_parse(isolate(confusion_points())),
         borderWidth = 2,
         borderColor = "#ffffff",
-        dataLabels = list(enabled = TRUE, format = "{point.name}<br>{point.value}<br>{point.percent:.1f}%")
+        dataLabels = list(enabled = TRUE, style = list(color = "#101010"),
+                          format = "{point.name}<br>{point.value}<br>{point.percent:.1f}%")
       ) |>
       hc_tooltip(pointFormat = "<b>{point.name}</b><br>Count: {point.value}<br>Share: {point.percent:.1f}%") |>
       hc_legend(enabled = FALSE) |>
@@ -496,7 +499,7 @@ server <- function(input, output, session) {
         id = "metrics",
         name = "Value",
         data = metric_chart_data(data),
-        color = "#007BC2",
+        color = unname(bs_get_variables(apptheme, "primary")),
         dataLabels = list(enabled = TRUE, format = "{point.y:.3f}")
       ) |>
       hc_tooltip(
