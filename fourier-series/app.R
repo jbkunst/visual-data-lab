@@ -2,18 +2,11 @@
 library(shiny)
 library(bslib)
 library(highcharter)
+library(vdltheme)
 
 # theme -------------------------------------------------------------------
-apptheme <- bs_theme()
-options(highcharter.theme = hc_theme(
-  chart = list(style = list(fontFamily = "system-ui")),
-  legend = list(itemStyle = list(fontWeight = "normal")),
-  xAxis = list(gridLineWidth = 1),
-  colors = unname(bs_get_variables(
-    apptheme, c("primary", "danger", "success", "warning", "info", "secondary")
-  )),
-  plotOptions = list(line = list(marker = list(enabled = FALSE)))
-))
+apptheme <- theme_vdl()
+options(highcharter.theme = highcharter_theme_vdl())
 
 # app options -------------------------------------------------------------
 X_MAX <- 10; K_MAX <- 20; TOP_N <- 5; N <- 400

@@ -2,9 +2,10 @@
 library(shiny)
 library(bslib)
 library(markdown)
+library(vdltheme)
 
 # theme -------------------------------------------------------------------
-apptheme <- bs_theme()
+apptheme <- theme_vdl()
 sidebar <- purrr::partial(bslib::sidebar, width = 300)
 card <- purrr::partial(bslib::card, full_screen = TRUE, wrapper = purrr::partial(bslib::card_body, padding = 0))
 primary <- unname(bs_get_variables(apptheme, "primary"))
@@ -32,6 +33,18 @@ shape_path <- function(shape, n = N_POINTS) {
       resample_path(cos(angle), sin(angle), n)
     },
     square = resample_path(c(-1, 1, 1, -1), c(-1, -1, 1, 1), n),
+    bat = {
+      # Trace one wing from the ears to the tail, then reflect it.
+      x <- c(0, .09, .13, .22, .39, .65, 1, .81, .70, .59, .47, .34, .22, .12, 0)
+      y <- c(.24, .40, .15, .17, .34, .49, .45, .22, -.05, .05, -.12, -.06, -.25, -.19, -.42)
+      inner <- 2:(length(x) - 1)
+      resample_path(c(x, -rev(x[inner])), c(y, rev(y[inner])), n)
+    },
+    butterfly = {
+      angle <- seq(0, 2 * pi, length.out = 1001)[-1001]
+      radius <- 1 - .62 * cos(4 * angle) + .16 * cos(angle)
+      resample_path(radius * sin(angle), radius * cos(angle), n)
+    },
     star = {
       angle <- pi / 2 + seq(0, 2 * pi, length.out = 11)[-11]
       radius <- rep(c(1, 0.42), 5)
@@ -95,7 +108,8 @@ ui <- page_fillable(
       selectInput(
         "shape",
         tags$small("Shape"),
-        c("Heart" = "heart", "Star" = "star", "Square" = "square", "Circle" = "circle")
+        c("Heart" = "heart", "Bat" = "bat", "Butterfly" = "butterfly",
+          "Star" = "star", "Square" = "square", "Circle" = "circle")
       ),
       sliderInput("components", tags$small("Number of circles"), 1, MAX_COMPONENTS, 15, 1),
       radioButtons(
@@ -108,10 +122,12 @@ ui <- page_fillable(
       sliderInput("speed", tags$small("Animation speed"), 0.25, 2, 1, 0.25),
       checkboxInput("playing", tags$small("Play animation"), TRUE),
       actionButton("restart", "Restart", width = "100%"),
-      checkboxInput("show_circles", tags$small("Show circles"), TRUE),
-      checkboxInput("show_vectors", tags$small("Show vectors"), TRUE),
-      checkboxInput("show_original", tags$small("Show original path"), TRUE),
-      checkboxInput("show_trace", tags$small("Show reconstructed trace"), TRUE),
+      checkboxGroupInput(
+        "layers", tags$small("Show"),
+        choices = c("Circles" = "circles", "Vectors" = "vectors",
+                    "Original path" = "original", "Reconstructed trace" = "trace"),
+        selected = c("circles", "vectors", "original", "trace")
+      ),
       accordion(
         open = FALSE,
         accordion_panel(
@@ -191,18 +207,18 @@ server <- function(input, output, session) {
       list(
         speed = input$speed,
         playing = input$playing,
-        showCircles = input$show_circles,
-        showVectors = input$show_vectors,
-        showOriginal = input$show_original,
-        showTrace = input$show_trace
+        showCircles = "circles" %in% input$layers,
+        showVectors = "vectors" %in% input$layers,
+        showOriginal = "original" %in% input$layers,
+        showTrace = "trace" %in% input$layers
       )
     )
   }
 
-  session$onFlushed(function() {
+  session$onFlushed(function() isolate({
     send_data()
     send_options()
-  }, once = TRUE)
+  }), once = TRUE)
 
   observeEvent(
     list(input$shape, input$components, input$order),
@@ -214,10 +230,7 @@ server <- function(input, output, session) {
     list(
       input$speed,
       input$playing,
-      input$show_circles,
-      input$show_vectors,
-      input$show_original,
-      input$show_trace
+      input$layers
     ),
     send_options(),
     ignoreInit = TRUE

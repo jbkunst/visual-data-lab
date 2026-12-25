@@ -2,4 +2,4 @@ Title: Fourier Series
 Description: Add Fourier components to approximate a function and compare the spectrum with the reconstruction error.
 ImageAlt: A function and its approximation, component waves, frequency spectrum and reconstruction error.
 Categories: mathematics, signals, visualization
-Status: draft
+ShinylivePool: standard
