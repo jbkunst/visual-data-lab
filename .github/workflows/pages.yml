@@ -60,7 +60,7 @@ jobs:
             github::jbkunst/celavi@v0.1.2
             github::jbkunst/risk3r@v0.1.2
             github::jbkunst/shinymodist@dev
-            github::jbkunst/visual-data-lab/vdltheme@vdltheme-v0.0.5
+            github::jbkunst/visual-data-lab/vdltheme@vdltheme-v0.0.6
 
       - name: Install highcharter from its webR package repository
         shell: Rscript {0}
